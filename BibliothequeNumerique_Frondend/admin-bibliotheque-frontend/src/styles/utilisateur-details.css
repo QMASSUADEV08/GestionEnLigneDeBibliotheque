@@ -1,0 +1,267 @@
+:root{
+  --surface: var(--brand-surface);
+  --bord: var(--brand-border);
+  --texte: var(--brand-text);
+  --muted: var(--brand-muted);
+
+  --bleu: var(--brand-secondary);
+  --bleu-soft: var(--brand-secondary-soft);
+  --rouge: var(--brand-primary);
+  --rouge-soft: var(--brand-primary-soft);
+  --orange: var(--brand-warning);
+  --orange-soft: var(--brand-warning-soft);
+  --vert: var(--brand-success);
+  --vert-soft: var(--brand-success-soft);
+}
+
+.user-details{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  width:100%;
+}
+
+.user-details-entete{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.user-details-titre{
+  margin:0;
+  font-size:22px;
+  font-weight:800;
+  color:var(--texte);
+}
+.user-details-sous{
+  margin-top:6px;
+  color:var(--muted);
+  font-weight:600;
+  font-size:13px;
+}
+
+.ud-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid var(--bord);
+  background:var(--surface);
+  padding:10px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:700;
+  color:#374151;
+}
+.ud-btn i{ font-size:14px; }
+.ud-btn-secondaire:hover{ border-color:#d1d5db; }
+.ud-btn-principal{
+  background:var(--bleu);
+  border-color:var(--bleu);
+  color:#fff;
+}
+.ud-btn-principal:hover{
+  background:#2563eb;
+  border-color:#2563eb;
+}
+
+.ud-hero{
+  display:grid;
+  grid-template-columns: 200px 1fr;
+  gap:16px;
+  background:var(--surface);
+  border:1px solid var(--bord);
+  border-radius:6px;
+  padding:16px;
+  box-shadow: 0 2px 8px rgba(17,24,39,0.05);
+}
+@media(max-width: 900px){
+  .ud-hero{ grid-template-columns: 1fr; }
+}
+.ud-photo{
+  width:200px;
+  height:200px;
+  border-radius:16px;
+  object-fit:cover;
+  border:1px solid var(--bord);
+  background:#f3f4f6;
+}
+@media(max-width: 900px){
+  .ud-photo{ width:100%; height:240px; border-radius:12px; }
+}
+
+.ud-hero-info{ display:flex; flex-direction:column; gap:10px; }
+.ud-badges{ display:flex; gap:8px; flex-wrap:wrap; }
+.ud-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  border-radius:8px;
+  font-weight:900;
+  font-size:12px;
+  border:1px solid transparent;
+}
+.ud-badge-role{
+  background:#eef2ff;
+  color:#3730a3;
+  border-color:#c7d2fe;
+}
+.ud-badge-statut.actif{
+  background:var(--vert-soft);
+  color:var(--vert);
+  border-color:#bbf7d0;
+}
+.ud-badge-statut.bloque{
+  background:var(--rouge-soft);
+  color:var(--rouge);
+  border-color:#fecaca;
+}
+.ud-nom{
+  margin:0;
+  font-size:24px;
+  font-weight:900;
+  color:var(--texte);
+}
+.ud-email{
+  font-size:14px;
+  color:#374151;
+  font-weight:700;
+}
+.ud-meta{
+  display:grid;
+  grid-template-columns: repeat(2, minmax(160px, 1fr));
+  gap:8px;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700;
+}
+.ud-meta span{ color:#374151; font-weight:800; }
+.ud-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.ud-stats{
+  display:grid;
+  grid-template-columns: repeat(4, minmax(180px, 1fr));
+  gap:14px;
+}
+@media (max-width: 1100px){ .ud-stats{ grid-template-columns: repeat(2, minmax(180px, 1fr)); } }
+@media (max-width: 520px){ .ud-stats{ grid-template-columns: 1fr; } }
+
+.ud-stat{
+  position:relative;
+  background:var(--surface);
+  border:1px solid var(--bord);
+  border-radius:6px;
+  padding:16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  box-shadow: 0 2px 8px rgba(17,24,39,0.05);
+  overflow:hidden;
+}
+.ud-stat::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:6px;
+  background:var(--bleu);
+}
+.ud-stat-bleu::before{ background:var(--bleu); }
+.ud-stat-vert::before{ background:var(--vert); }
+.ud-stat-rouge::before{ background:var(--rouge); }
+.ud-stat-orange::before{ background:var(--orange); }
+
+.ud-stat-titre{
+  color:var(--muted);
+  font-weight:700;
+  font-size:12px;
+}
+.ud-stat-valeur{
+  margin-top:6px;
+  color:var(--texte);
+  font-weight:900;
+  font-size:26px;
+}
+.ud-stat-icone{
+  width:44px;
+  height:44px;
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#f3f4f6;
+}
+.ud-stat-bleu .ud-stat-icone{ background:var(--bleu-soft); }
+.ud-stat-vert .ud-stat-icone{ background:var(--vert-soft); }
+.ud-stat-rouge .ud-stat-icone{ background:var(--rouge-soft); }
+.ud-stat-orange .ud-stat-icone{ background:var(--orange-soft); }
+.ud-stat-icone i{ font-size:20px; color:#6b7280; }
+.ud-stat-bleu .ud-stat-icone i{ color:var(--bleu); }
+.ud-stat-vert .ud-stat-icone i{ color:var(--vert); }
+.ud-stat-rouge .ud-stat-icone i{ color:var(--rouge); }
+.ud-stat-orange .ud-stat-icone i{ color:var(--orange); }
+
+.ud-blocs{
+  display:grid;
+  grid-template-columns: repeat(2, minmax(240px, 1fr));
+  gap:14px;
+}
+@media(max-width: 900px){ .ud-blocs{ grid-template-columns: 1fr; } }
+.ud-bloc{
+  background:var(--surface);
+  border:1px solid var(--bord);
+  border-radius:6px;
+  padding:16px;
+  box-shadow: 0 2px 8px rgba(17,24,39,0.05);
+}
+.ud-bloc-titre{
+  font-weight:800;
+  color:var(--texte);
+  margin-bottom:12px;
+}
+.ud-empty{
+  color:var(--muted);
+  font-weight:700;
+  font-size:13px;
+}
+.ud-list{ display:flex; flex-direction:column; gap:10px; }
+.ud-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 0;
+  border-bottom:1px solid #f1f5f9;
+}
+.ud-item:last-child{ border-bottom:none; }
+.ud-item-title{ font-weight:900; color:var(--texte); }
+.ud-item-sub{ font-size:12px; color:var(--muted); font-weight:700; margin-top:3px; }
+.ud-item-meta{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:12px;
+  font-weight:800;
+  color:#374151;
+}
+.ud-pill{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:900;
+  border:1px solid transparent;
+}
+.ud-pill-actif{ background:var(--bleu-soft); color:var(--bleu); border-color:#c7ddff; }
+.ud-pill-retard{ background:var(--rouge-soft); color:var(--rouge); border-color:#fecaca; }
+.ud-pill-retourne{ background:#f3f4f6; color:#64748b; border-color:#e5e7eb; }
+.ud-pill-prolonge{ background:var(--vert-soft); color:var(--vert); border-color:#bbf7d0; }
+.ud-pill-active{ background:var(--bleu-soft); color:var(--bleu); border-color:#c7ddff; }
+.ud-pill-notifiee{ background:var(--orange-soft); color:var(--orange); border-color:#fed7aa; }
+.ud-pill-expiree{ background:#fef3c7; color:#92400e; border-color:#fde68a; }
+.ud-pill-terminee{ background:#f3f4f6; color:#64748b; border-color:#e5e7eb; }

@@ -1,0 +1,64 @@
+.am-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.am-card {
+  width: min(520px, 100%);
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.24);
+}
+
+.am-warn {
+  border-color: #fcd34d;
+}
+
+.am-error {
+  border-color: #fca5a5;
+}
+
+.am-info {
+  border-color: #93c5fd;
+}
+
+.am-title {
+  font-size: 18px;
+  font-weight: 900;
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.am-message {
+  color: #374151;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.am-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.am-ok {
+  border: 1px solid #1d4ed8;
+  background: #2563eb;
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.am-ok:hover {
+  background: #1d4ed8;
+}

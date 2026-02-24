@@ -1,0 +1,18 @@
+﻿{
+  "roles": ["Tous", "Lecteur", "Administrateur"],
+  "statuts": ["Tous", "Actif", "Bloqué"],
+  "utilisateurs": [
+    { "id": 1, "nom": "Jean Dupont", "email": "jean@email.com", "role": "Lecteur", "statut": "Actif", "photo": "https://i.pravatar.cc/60?img=12", "empruntsActifs": 1, "reservationsActives": 0, "dateInscription": "2026-01-15" },
+    { "id": 2, "nom": "Marie Martin", "email": "marie@email.com", "role": "Lecteur", "statut": "Actif", "photo": "https://i.pravatar.cc/60?img=27", "empruntsActifs": 0, "reservationsActives": 1, "dateInscription": "2026-01-18" },
+    { "id": 3, "nom": "Lucas Bernard", "email": "lucas@email.com", "role": "Lecteur", "statut": "Actif", "photo": "https://i.pravatar.cc/60?img=31", "empruntsActifs": 2, "reservationsActives": 0, "dateInscription": "2026-01-20" },
+    { "id": 4, "nom": "Sophie Leroy", "email": "sophie@email.com", "role": "Lecteur", "statut": "Bloqué", "photo": "https://i.pravatar.cc/60?img=46", "empruntsActifs": 0, "reservationsActives": 0, "dateInscription": "2026-01-25" },
+    { "id": 5, "nom": "Aminata Traoré", "email": "aminata@email.com", "role": "Lecteur", "statut": "Actif", "photo": "https://i.pravatar.cc/60?img=22", "empruntsActifs": 1, "reservationsActives": 1, "dateInscription": "2026-02-01" },
+    { "id": 6, "nom": "Koffi Mensah", "email": "koffi@email.com", "role": "Lecteur", "statut": "Actif", "photo": "https://i.pravatar.cc/60?img=39", "empruntsActifs": 0, "reservationsActives": 0, "dateInscription": "2026-02-03" },
+    { "id": 7, "nom": "Sarah Diallo", "email": "sarah@email.com", "role": "Lecteur", "statut": "Actif", "photo": "https://i.pravatar.cc/60?img=53", "empruntsActifs": 2, "reservationsActives": 0, "dateInscription": "2026-02-05" },
+    { "id": 8, "nom": "Mohamed Koné", "email": "mohamed@email.com", "role": "Lecteur", "statut": "Actif", "photo": "https://i.pravatar.cc/60?img=8", "empruntsActifs": 0, "reservationsActives": 2, "dateInscription": "2026-02-07" },
+    { "id": 9, "nom": "Fatou Ndiaye", "email": "fatou@email.com", "role": "Lecteur", "statut": "Actif", "photo": "https://i.pravatar.cc/60?img=64", "empruntsActifs": 1, "reservationsActives": 0, "dateInscription": "2026-02-09" },
+    { "id": 10, "nom": "David N'goran", "email": "david@email.com", "role": "Lecteur", "statut": "Actif", "photo": "https://i.pravatar.cc/60?img=68", "empruntsActifs": 1, "reservationsActives": 1, "dateInscription": "2026-02-10" },
+    { "id": 11, "nom": "Clara Mendes", "email": "clara@email.com", "role": "Lecteur", "statut": "Actif", "photo": "https://i.pravatar.cc/60?img=72", "empruntsActifs": 0, "reservationsActives": 0, "dateInscription": "2026-02-12" },
+    { "id": 12, "nom": "Ousmane Ba", "email": "ousmane@email.com", "role": "Lecteur", "statut": "Actif", "photo": "https://i.pravatar.cc/60?img=18", "empruntsActifs": 3, "reservationsActives": 0, "dateInscription": "2026-02-14" }
+  ]
+}

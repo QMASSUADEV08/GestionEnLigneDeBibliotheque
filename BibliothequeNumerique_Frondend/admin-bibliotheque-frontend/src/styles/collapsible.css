@@ -1,0 +1,57 @@
+.collapsible-card{
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--brand-shadow);
+}
+
+.collapsible-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:14px 16px;
+  border-bottom: 1px solid var(--brand-border);
+}
+
+.collapsible-title-zone{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.collapsible-title{
+  font-weight:900;
+  color: var(--brand-text);
+}
+
+.collapsible-subtitle{
+  font-size:12px;
+  font-weight:700;
+  color: var(--brand-muted);
+}
+
+.collapsible-toggle{
+  border:1px solid var(--brand-border);
+  background: var(--brand-surface);
+  border-radius:8px;
+  padding:8px 12px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.collapsible-body{
+  padding:0 16px;
+  max-height:0;
+  opacity:0;
+  transform: translateY(-6px);
+  transition: max-height 1.2s ease, opacity 0.9s ease, transform 0.9s ease, padding 0.2s ease;
+}
+
+.collapsible-card.open .collapsible-body{
+  padding:16px;
+  max-height: 900px;
+  opacity:1;
+  transform: translateY(0);
+}

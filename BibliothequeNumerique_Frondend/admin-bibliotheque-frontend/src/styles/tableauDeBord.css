@@ -1,0 +1,338 @@
+﻿:root{
+  --surface: var(--brand-surface);
+  --bord: var(--brand-border);
+  --texte: var(--brand-text);
+  --muted: var(--brand-muted);
+  --fond: var(--brand-bg);
+
+  --rouge: var(--brand-primary);
+  --rouge-clair: var(--brand-primary-soft);
+
+  --bleu: var(--brand-secondary);
+  --bleu-clair: var(--brand-secondary-soft);
+
+  --orange: var(--brand-warning);
+  --orange-clair: var(--brand-warning-soft);
+
+  --vert: var(--brand-success);
+  --vert-clair: var(--brand-success-soft);
+}.tdb{
+  width: 100%;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+/* entête */
+.tdb-entete{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.tdb-titre{
+  margin:0;
+  font-size:22px;
+  font-weight:800;
+  color:var(--texte);
+}
+.tdb-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.tdb-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid var(--bord);
+  background:var(--surface);
+  padding:10px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:700;
+  color:#374151;
+}
+.tdb-btn-principal{
+  background:var(--surface);
+  border-color:var(--rouge);
+  color:var(--rouge);
+}
+.tdb-btn-principal:hover{
+  background:var(--rouge-clair);
+}
+.tdb-btn-secondaire{
+  border-color:var(--rouge);
+  color:var(--rouge);
+}
+.tdb-btn-secondaire:hover{
+  background:var(--rouge-clair);
+}
+
+/* cartes */
+.tdb-cartes{
+  width:100%;
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+  gap:14px;
+}
+
+.tdb-carte{
+  background:var(--surface);
+  border:1px solid var(--bord);
+  border-radius:8px;
+  overflow:hidden;
+  box-shadow:0 2px 10px rgba(17,24,39,0.05);
+}
+.tdb-carte-contenu{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:16px;
+  gap:12px;
+}
+.tdb-carte-bande{
+  height:100%;
+  width:6px;
+  float:left;
+}
+.tdb-carte-texte{ display:flex; flex-direction:column; gap:6px; }
+.tdb-carte-titre{ color:var(--gris); font-weight:700; font-size:13px; }
+.tdb-carte-valeur{ color:var(--texte); font-weight:900; font-size:30px; line-height:1; }
+
+.tdb-carte-icone{
+  width:42px;
+  height:42px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--fond);
+}
+.tdb-carte-icone i{ font-size:20px; }
+
+/* couleurs cartes */
+.tdb-carte-bleu .tdb-carte-bande{ background:var(--bleu); }
+.tdb-carte-bleu .tdb-carte-icone i{ color:var(--bleu); }
+.tdb-carte-bleu .tdb-carte-icone{ background:var(--bleu-clair); }
+
+.tdb-carte-rouge .tdb-carte-bande{ background:var(--rouge); }
+.tdb-carte-rouge .tdb-carte-icone i{ color:var(--rouge); }
+.tdb-carte-rouge .tdb-carte-icone{ background:var(--rouge-clair); }
+
+.tdb-carte-orange .tdb-carte-bande{ background:var(--orange); }
+.tdb-carte-orange .tdb-carte-icone i{ color:var(--orange); }
+.tdb-carte-orange .tdb-carte-icone{ background:var(--orange-clair); }
+
+.tdb-carte-vert .tdb-carte-bande{ background:var(--vert); }
+.tdb-carte-vert .tdb-carte-icone i{ color:var(--vert); }
+.tdb-carte-vert .tdb-carte-icone{ background:var(--vert-clair); }
+
+/* grille 2 */
+.tdb-grille-2{
+  width:100%;
+  display:grid;
+  grid-template-columns:1.1fr 0.9fr;
+  gap:14px;
+}
+@media(max-width:1100px){
+  .tdb-grille-2{ grid-template-columns:1fr; }
+}
+
+/* blocs */
+.tdb-bloc{
+  background:var(--surface);
+  border:1px solid var(--bord);
+  border-radius:10px;
+  padding:16px;
+  box-shadow:0 2px 10px rgba(17,24,39,0.05);
+}
+.tdb-bloc-entete{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+}
+.tdb-bloc-titre{
+  font-weight:900;
+  color:var(--texte);
+  margin:0;
+}
+.tdb-btn-icone{
+  border:none;
+  background:transparent;
+  color:#9ca3af;
+  cursor:pointer;
+  padding:6px 8px;
+  border-radius:8px;
+}
+.tdb-btn-icone:hover{ background:#f3f4f6; color:#6b7280; }
+
+/* graphe */
+.tdb-graphe-zone{
+  width:100%;
+  height:240px;
+}
+
+/* top livres */
+.tdb-top{ display:flex; flex-direction:column; gap:12px; }
+.tdb-top-ligne{
+  display:grid;
+  grid-template-columns:1fr 1.2fr 40px;
+  gap:10px;
+  align-items:center;
+  --tdb-top-color: var(--bleu);
+}
+.tdb-top-titre{ font-weight:700; color:var(--texte); font-size:13px; }
+.tdb-link{
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dashed transparent;
+}
+.tdb-link:hover{
+  color: var(--bleu);
+  border-bottom-color: var(--bleu);
+}
+.tdb-top-barre-zone{
+  height:8px;
+  background:#eef2f7;
+  border-radius:999px;
+  overflow:hidden;
+}
+.tdb-top-barre{
+  height:100%;
+  background:var(--tdb-top-color);
+  border-radius:999px;
+}
+.tdb-top-nombre{ text-align:right; font-weight:900; color:var(--tdb-top-color); }
+.tdb-top-ligne-0{ --tdb-top-color: var(--bleu); }
+.tdb-top-ligne-1{ --tdb-top-color: var(--orange); }
+.tdb-top-ligne-2{ --tdb-top-color: var(--vert); }
+.tdb-top-ligne-3{ --tdb-top-color: var(--rouge); }
+
+/* alertes (style 1ère image) */
+.tdb-alertes{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.tdb-alerte-ligne{
+  display:grid;
+  grid-template-columns:44px 1fr auto;
+  align-items:center;
+  gap:12px;
+  padding:14px 14px;
+  border-radius:10px;
+  border:1px solid #f0f2f6;
+}
+.tdb-alerte-icone{
+  width:40px;
+  height:40px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(255,255,255,0.7);
+  border:1px solid rgba(17,24,39,0.06);
+}
+.tdb-alerte-titre{
+  font-weight:900;
+  color:var(--texte);
+}
+.tdb-alerte-detail{
+  color:var(--gris);
+  font-weight:700;
+}
+
+/* couleurs alertes */
+.tdb-alerte-danger{
+  background:linear-gradient(90deg, var(--rouge-clair), #ffffff);
+}
+.tdb-alerte-danger .tdb-alerte-icone i{ color:var(--rouge); }
+
+.tdb-alerte-warning{
+  background:linear-gradient(90deg, var(--orange-clair), #ffffff);
+}
+.tdb-alerte-warning .tdb-alerte-icone i{ color:var(--orange); }
+.tdb-alerte-info{
+  background:linear-gradient(90deg, var(--bleu-clair), #ffffff);
+}
+.tdb-alerte-info .tdb-alerte-icone i{ color:var(--bleu); }
+
+/* activités */
+.tdb-activites{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.tdb-activite{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:10px 0;
+  border-top:1px solid #eef2f7;
+  border-left:3px solid transparent;
+  padding-left:10px;
+}
+.tdb-activite:first-child{ border-top:none; padding-top:0; }
+.tdb-activite-photo{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  object-fit:cover;
+}
+.tdb-activite-ligne{ color:var(--texte); font-size:13px; }
+.tdb-activite-objet{ color:var(--bleu); font-weight:900; }
+.tdb-activite-moment{ color:var(--gris); font-size:12px; margin-top:3px; }
+.tdb-activite-info{ border-left-color:var(--bleu); background:linear-gradient(90deg, rgba(59,130,246,0.08), transparent 60%); }
+.tdb-activite-warning{ border-left-color:var(--orange); background:linear-gradient(90deg, rgba(245,158,11,0.1), transparent 60%); }
+.tdb-activite-danger{ border-left-color:var(--rouge); background:linear-gradient(90deg, rgba(239,68,68,0.1), transparent 60%); }
+.tdb-activite-success{ border-left-color:var(--vert); background:linear-gradient(90deg, rgba(34,197,94,0.1), transparent 60%); }
+.tdb-activite-muted{ border-left-color:#9ca3af; background:linear-gradient(90deg, rgba(156,163,175,0.1), transparent 60%); }
+.tdb-activite-objet-info{ color:var(--bleu); }
+.tdb-activite-objet-warning{ color:var(--orange); }
+.tdb-activite-objet-danger{ color:var(--rouge); }
+.tdb-activite-objet-success{ color:var(--vert); }
+.tdb-activite-objet-muted{ color:#9ca3af; }
+
+@media (max-width: 700px) {
+  .tdb-entete {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tdb-actions {
+    width: 100%;
+  }
+
+  .tdb-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tdb-bloc {
+    padding: 12px;
+  }
+
+  .tdb-top-ligne {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .tdb-top-nombre {
+    text-align: left;
+  }
+
+  .tdb-alerte-ligne {
+    grid-template-columns: 1fr;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .tdb-activite {
+    align-items: flex-start;
+  }
+}
+
+

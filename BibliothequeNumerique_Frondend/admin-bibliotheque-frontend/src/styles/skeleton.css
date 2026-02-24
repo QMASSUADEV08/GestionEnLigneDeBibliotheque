@@ -1,0 +1,17 @@
+.skeleton-row{
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.skeleton-cell{
+  height: 12px;
+  background: #eef2f7;
+  border-radius: 6px;
+}
+
+.skeleton-cell.lg{ height: 16px; }
+
+@keyframes pulse{
+  0%{ opacity: .6; }
+  50%{ opacity: 1; }
+  100%{ opacity: .6; }
+}

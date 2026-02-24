@@ -1,0 +1,21 @@
+:root {
+  --brand-bg: #f6f7fb;
+  --brand-surface: #ffffff;
+  --brand-border: #e5e7eb;
+  --brand-text: #111827;
+  --brand-muted: #6b7280;
+
+  --brand-primary: #d62828;
+  --brand-primary-soft: #ffecec;
+
+  --brand-secondary: #2563eb;
+  --brand-secondary-soft: #eff6ff;
+
+  --brand-success: #16a34a;
+  --brand-success-soft: #ecfdf5;
+
+  --brand-warning: #f59e0b;
+  --brand-warning-soft: #fff7ed;
+
+  --brand-shadow: 0 2px 8px rgba(17, 24, 39, 0.06);
+}

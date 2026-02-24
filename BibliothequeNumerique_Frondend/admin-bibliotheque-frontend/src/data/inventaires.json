@@ -1,0 +1,124 @@
+{
+  "listeInventaires": [
+    {
+      "id": 301,
+      "categorie_id": 1,
+      "admin_id": 1,
+      "date_inventaire": "2026-02-22",
+      "livres_comptes": 18,
+      "livres_modifies": 6,
+      "ecart_total": 4,
+      "statut": "Appliqué"
+    },
+    {
+      "id": 302,
+      "categorie_id": 2,
+      "admin_id": 2,
+      "date_inventaire": "2026-02-21",
+      "livres_comptes": 15,
+      "livres_modifies": 5,
+      "ecart_total": -2,
+      "statut": "Validé"
+    },
+    {
+      "id": 303,
+      "categorie_id": 3,
+      "admin_id": 3,
+      "date_inventaire": "2026-02-20",
+      "livres_comptes": 12,
+      "livres_modifies": 3,
+      "ecart_total": 1,
+      "statut": "Appliqué"
+    },
+    {
+      "id": 304,
+      "categorie_id": 1,
+      "admin_id": 4,
+      "date_inventaire": "2026-02-18",
+      "livres_comptes": 16,
+      "livres_modifies": 7,
+      "ecart_total": -3,
+      "statut": "Brouillon"
+    },
+    {
+      "id": 305,
+      "categorie_id": 2,
+      "admin_id": 5,
+      "date_inventaire": "2026-02-16",
+      "livres_comptes": 14,
+      "livres_modifies": 4,
+      "ecart_total": 2,
+      "statut": "Appliqué"
+    },
+    {
+      "id": 306,
+      "categorie_id": 3,
+      "admin_id": 6,
+      "date_inventaire": "2026-02-14",
+      "livres_comptes": 11,
+      "livres_modifies": 2,
+      "ecart_total": 0,
+      "statut": "Appliqué"
+    },
+    {
+      "id": 307,
+      "categorie_id": 1,
+      "admin_id": 7,
+      "date_inventaire": "2026-02-12",
+      "livres_comptes": 17,
+      "livres_modifies": 8,
+      "ecart_total": 5,
+      "statut": "Validé"
+    },
+    {
+      "id": 308,
+      "categorie_id": 2,
+      "admin_id": 8,
+      "date_inventaire": "2026-02-10",
+      "livres_comptes": 13,
+      "livres_modifies": 3,
+      "ecart_total": -1,
+      "statut": "Appliqué"
+    },
+    {
+      "id": 309,
+      "categorie_id": 3,
+      "admin_id": 9,
+      "date_inventaire": "2026-02-08",
+      "livres_comptes": 10,
+      "livres_modifies": 1,
+      "ecart_total": 0,
+      "statut": "Appliqué"
+    },
+    {
+      "id": 310,
+      "categorie_id": 1,
+      "admin_id": 10,
+      "date_inventaire": "2026-02-05",
+      "livres_comptes": 19,
+      "livres_modifies": 9,
+      "ecart_total": -4,
+      "statut": "Brouillon"
+    },
+    {
+      "id": 311,
+      "categorie_id": 2,
+      "admin_id": 11,
+      "date_inventaire": "2026-02-02",
+      "livres_comptes": 12,
+      "livres_modifies": 2,
+      "ecart_total": 1,
+      "statut": "Appliqué"
+    },
+    {
+      "id": 312,
+      "categorie_id": 3,
+      "admin_id": 12,
+      "date_inventaire": "2026-01-29",
+      "livres_comptes": 9,
+      "livres_modifies": 2,
+      "ecart_total": -1,
+      "statut": "Appliqué"
+    }
+  ]
+}

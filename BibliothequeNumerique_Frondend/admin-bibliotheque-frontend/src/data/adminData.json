@@ -1,0 +1,17 @@
+{
+  "admin": {
+    "name": "Kouassi Jean",
+    "role": "Administrateur",
+    "photo": "https://i.pravatar.cc/100"
+  },
+  "menu": [
+    { "name": "Tableau de bord", "icon": "bi-speedometer2", "path": "/" },
+    { "name": "Livres", "icon": "bi-book", "path": "/livres" },
+    { "name": "Catégories", "icon": "bi-bookmark", "path": "/categories" },
+    { "name": "Utilisateurs", "icon": "bi-people", "path": "/utilisateurs" },
+    { "name": "Inventaire", "icon": "bi-box-seam", "path": "/inventaire" },
+    { "name": "Réservations", "icon": "bi-calendar-check", "path": "/reservations" },
+    { "name": "Emprunts", "icon": "bi-journal-check", "path": "/emprunts" },
+    { "name": "Paramètres", "icon": "bi-gear", "path": "/parametres" }
+  ]
+}

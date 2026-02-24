@@ -1,0 +1,18 @@
+﻿{
+  "seuilAlerteStock": 3,
+  "categories": ["Informatique", "Roman", "Histoire", "Sciences", "Développement personnel", "Économie"],
+  "livres": [
+    {"id":1,"titre":"Python Programming","auteur":"Mark Lutz","categorie":"Informatique","isbn":"978-0596158101","couverture":"https://picsum.photos/seed/python/120/160","stockTotal":30,"stockDisponible":2,"dateAjout":"2026-02-01"},
+    {"id":2,"titre":"Le Petit Prince","auteur":"Antoine de Saint-Exupéry","categorie":"Roman","isbn":"978-2070612758","couverture":"https://picsum.photos/seed/prince/120/160","stockTotal":27,"stockDisponible":0,"dateAjout":"2026-02-05"},
+    {"id":3,"titre":"React for Beginners","auteur":"Eve Porcello","categorie":"Informatique","isbn":"978-1492051725","couverture":"https://picsum.photos/seed/react/120/160","stockTotal":19,"stockDisponible":5,"dateAjout":"2026-02-10"},
+    {"id":4,"titre":"Atomic Habits","auteur":"James Clear","categorie":"Développement personnel","isbn":"978-0735211292","couverture":"https://picsum.photos/seed/habits/120/160","stockTotal":22,"stockDisponible":1,"dateAjout":"2026-02-07"},
+    {"id":5,"titre":"Clean Code","auteur":"Robert C. Martin","categorie":"Informatique","isbn":"978-0132350884","couverture":"https://picsum.photos/seed/cleancode/120/160","stockTotal":18,"stockDisponible":4,"dateAjout":"2026-02-03"},
+    {"id":6,"titre":"Sapiens","auteur":"Yuval Noah Harari","categorie":"Histoire","isbn":"978-0062316097","couverture":"https://picsum.photos/seed/sapiens/120/160","stockTotal":14,"stockDisponible":0,"dateAjout":"2026-02-02"},
+    {"id":7,"titre":"Thinking, Fast and Slow","auteur":"Daniel Kahneman","categorie":"Sciences","isbn":"978-0374533557","couverture":"https://picsum.photos/seed/think/120/160","stockTotal":16,"stockDisponible":6,"dateAjout":"2026-02-06"},
+    {"id":8,"titre":"L'Alchimiste","auteur":"Paulo Coelho","categorie":"Roman","isbn":"978-0061122415","couverture":"https://picsum.photos/seed/alchimiste/120/160","stockTotal":12,"stockDisponible":2,"dateAjout":"2026-02-08"},
+    {"id":9,"titre":"Deep Work","auteur":"Cal Newport","categorie":"Développement personnel","isbn":"978-1455586691","couverture":"https://picsum.photos/seed/deepwork/120/160","stockTotal":10,"stockDisponible":3,"dateAjout":"2026-02-09"},
+    {"id":10,"titre":"The Pragmatic Programmer","auteur":"Andrew Hunt","categorie":"Informatique","isbn":"978-0201616224","couverture":"https://picsum.photos/seed/pragmatic/120/160","stockTotal":20,"stockDisponible":9,"dateAjout":"2026-02-04"},
+    {"id":11,"titre":"L'économie pour tous","auteur":"Michel-Édouard Leclerc","categorie":"Économie","isbn":"978-2749912345","couverture":"https://picsum.photos/seed/economie/120/160","stockTotal":9,"stockDisponible":1,"dateAjout":"2026-02-11"},
+    {"id":12,"titre":"Histoire de l'Afrique","auteur":"Cheikh Anta Diop","categorie":"Histoire","isbn":"978-2708701234","couverture":"https://picsum.photos/seed/afrique/120/160","stockTotal":8,"stockDisponible":2,"dateAjout":"2026-02-12"}
+  ]
+}
