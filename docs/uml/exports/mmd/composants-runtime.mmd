@@ -1,0 +1,32 @@
+﻿flowchart TB
+  subgraph Frontends
+    A1[Admin React Vite]
+    A2[Site React Vite]
+  end
+
+  subgraph BackendPHP[Backend PHP sans framework]
+    B1[public/index.php]
+    B2[Router]
+    B3[Controllers]
+    B4[Models]
+    B5[AuthMiddleware]
+    B6[Mailer]
+    B7[SimplePdf]
+  end
+
+  DB[(MySQL)]
+  SMTP[(SMTP/mail)]
+  LS[(localStorage navigateur)]
+
+  A1 -->|HTTP /api/*| B1
+  B1 --> B2
+  B2 --> B3
+  B3 --> B5
+  B3 --> B4
+  B4 --> DB
+  B3 --> B6
+  B3 --> B7
+  B6 --> SMTP
+
+  A2 --> LS
+  A2 -. "endpoints site prets: /api/site/*" .-> B1

@@ -1,0 +1,115 @@
+﻿classDiagram
+  class User {
+    +id: int
+    +nom: string
+    +email: string
+    +role: string
+    +statut: string
+  }
+
+  class Livre {
+    +id: int
+    +titre: string
+    +auteur: string
+    +categorie: string
+    +stock_total: int
+    +stock_disponible: int
+    +duree_emprunt_jours: int?
+  }
+
+  class Exemplaire {
+    +id: int
+    +livre_id: int
+    +code_interne: string
+    +statut: disponible|emprunte|...
+  }
+
+  class Emprunt {
+    +id: int
+    +user_id: int
+    +livre_id: int
+    +exemplaire_id: int?
+    +code_retrait: string
+    +statut: string
+    +date_demande: datetime
+    +date_emprunt: date?
+    +retour_prevu: date?
+  }
+
+  class Reservation {
+    +id: int
+    +user_id: int
+    +livre_id: int
+    +statut: active|notifiee|confirmee|annulee|expiree
+    +file_attente: int
+    +expiration: date?
+  }
+
+  class Notification {
+    +id: int
+    +user_id: int
+    +type: string
+    +canal: email|site
+    +statut: cree|envoye|echec
+  }
+
+  class Categorie {
+    +id: int
+    +nom: string
+  }
+
+  class Inventaire {
+    +id: int
+    +categorie_id: int
+    +admin_id: int
+    +statut: string
+    +date_inventaire: date
+  }
+
+  class InventaireLigne {
+    +id: int
+    +inventaire_id: int
+    +livre_id: int
+    +stock_systeme: int
+    +stock_physique: int
+    +ecart: int
+  }
+
+  class AuthToken {
+    +id: int
+    +user_id: int
+    +token_hash: string
+    +expires_at: int
+  }
+
+  class AuthRefreshToken {
+    +id: int
+    +user_id: int
+    +token_hash: string
+    +expires_at: int
+  }
+
+  class PasswordReset {
+    +id: int
+    +user_id: int
+    +token_hash: string
+    +expires_at: int
+    +used_at: int?
+  }
+
+  User "1" --> "0..*" Emprunt
+  User "1" --> "0..*" Reservation
+  User "1" --> "0..*" Notification
+  User "1" --> "0..*" Inventaire : admin_id
+  User "1" --> "0..*" AuthToken
+  User "1" --> "0..*" AuthRefreshToken
+  User "1" --> "0..*" PasswordReset
+
+  Livre "1" --> "0..*" Exemplaire
+  Livre "1" --> "0..*" Emprunt
+  Livre "1" --> "0..*" Reservation
+  Livre "1" --> "0..*" InventaireLigne
+
+  Exemplaire "1" --> "0..*" Emprunt
+  Categorie "1" --> "0..*" Inventaire
+  Inventaire "1" --> "1..*" InventaireLigne

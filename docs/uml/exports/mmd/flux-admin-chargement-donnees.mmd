@@ -1,0 +1,18 @@
+﻿flowchart LR
+  A[AuthContext token present] --> B[DataContext.loadAllFromApi]
+  B --> C1[GET /api/livres]
+  B --> C2[GET /api/utilisateurs]
+  B --> C3[GET /api/emprunts]
+  B --> C4[GET /api/reservations]
+  B --> C5[GET /api/notifications]
+  B --> C6[GET /api/categories]
+  B --> C7[GET /api/inventaires]
+  B --> C8[GET /api/settings]
+  C1 --> D[(Stores React)]
+  C2 --> D
+  C3 --> D
+  C4 --> D
+  C5 --> D
+  C6 --> D
+  C7 --> D
+  C8 --> D

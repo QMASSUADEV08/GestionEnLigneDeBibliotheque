@@ -1,0 +1,29 @@
+﻿sequenceDiagram
+  participant UI as Admin Frontend
+  participant API as AuthController
+  participant MW as AuthMiddleware
+  participant UM as UserModel
+  participant ATM as AuthTokenModel
+  participant RTM as AuthRefreshTokenModel
+
+  UI->>API: POST /api/auth/login {email,password}
+  API->>UM: findByEmail(email)
+  UM-->>API: user
+  API->>MW: generateToken(user.id)
+  MW->>ATM: create(token)
+  API->>RTM: create(refresh_token)
+  API-->>UI: {token, refresh_token, user}
+
+  UI->>API: GET /api/auth/me (Bearer token)
+  API->>MW: requireAuth()
+  MW->>ATM: findValid(token)
+  MW-->>API: user_id
+  API->>UM: findById(user_id)
+  API-->>UI: user
+
+  UI->>API: POST /api/auth/refresh {refresh_token}
+  API->>RTM: findValid(refresh)
+  API->>RTM: revoke(old_refresh)
+  API->>MW: generateToken(user_id)
+  API->>RTM: create(new_refresh)
+  API-->>UI: {token, refresh_token}

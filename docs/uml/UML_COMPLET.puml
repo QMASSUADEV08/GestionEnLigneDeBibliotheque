@@ -1,0 +1,345 @@
+﻿@startuml
+title Cas d'utilisation global
+left to right direction
+actor Administrateur as Admin
+actor Lecteur
+actor "Cron/Operateur" as Job
+rectangle BibliothequeNumerique {
+  usecase "Se connecter" as UC1
+  usecase "Gerer livres" as UC2
+  usecase "Gerer categories" as UC3
+  usecase "Gerer utilisateurs" as UC4
+  usecase "Gerer emprunts" as UC5
+  usecase "Valider code retrait" as UC6
+  usecase "Gerer reservations" as UC7
+  usecase "Executer inventaire" as UC8
+  usecase "Configurer parametres" as UC9
+  usecase "Lancer relances notifications" as UC10
+  usecase "Consulter notifications" as UC11
+  usecase "Consulter catalogue" as UC12
+  usecase "Creer demande emprunt" as UC13
+  usecase "Creer reservation" as UC14
+  usecase "Confirmer/annuler reservation" as UC15
+  usecase "Voir mes emprunts" as UC16
+  usecase "Voir mes notifications" as UC17
+}
+Admin --> UC1
+Admin --> UC2
+Admin --> UC3
+Admin --> UC4
+Admin --> UC5
+Admin --> UC6
+Admin --> UC7
+Admin --> UC8
+Admin --> UC9
+Admin --> UC10
+Admin --> UC11
+Lecteur --> UC1
+Lecteur --> UC12
+Lecteur --> UC13
+Lecteur --> UC14
+Lecteur --> UC15
+Lecteur --> UC16
+Lecteur --> UC17
+Job --> UC10
+@enduml
+
+@startuml
+title Composants runtime
+skinparam componentStyle rectangle
+component "Admin React Vite" as AdminFE
+component "Site React Vite" as SiteFE
+component "Backend PHP\npublic/index.php" as Entry
+component Router
+component Controllers
+component Models
+component AuthMiddleware
+component Mailer
+component SimplePdf
+database "MySQL" as DB
+cloud "SMTP/mail" as SMTP
+collections "localStorage navigateur" as LS
+
+AdminFE --> Entry : HTTP /api/*
+Entry --> Router
+Router --> Controllers
+Controllers --> AuthMiddleware
+Controllers --> Models
+Models --> DB
+Controllers --> Mailer
+Controllers --> SimplePdf
+Mailer --> SMTP
+SiteFE --> LS
+SiteFE ..> Entry : /api/site/* (prets)
+@enduml
+
+@startuml
+title Classes metier (domaine + BDD)
+class User {
+  +id: int
+  +nom: string
+  +email: string
+  +role: string
+  +statut: string
+}
+class Livre {
+  +id: int
+  +titre: string
+  +auteur: string
+  +categorie: string
+  +stock_total: int
+  +stock_disponible: int
+  +duree_emprunt_jours: int?
+}
+class Exemplaire {
+  +id: int
+  +livre_id: int
+  +code_interne: string
+  +statut: string
+}
+class Emprunt {
+  +id: int
+  +user_id: int
+  +livre_id: int
+  +exemplaire_id: int?
+  +code_retrait: string
+  +statut: string
+}
+class Reservation {
+  +id: int
+  +user_id: int
+  +livre_id: int
+  +statut: string
+  +file_attente: int
+}
+class Notification {
+  +id: int
+  +user_id: int
+  +type: string
+  +canal: string
+  +statut: string
+}
+class Categorie {
+  +id: int
+  +nom: string
+}
+class Inventaire {
+  +id: int
+  +categorie_id: int
+  +admin_id: int
+  +statut: string
+}
+class InventaireLigne {
+  +id: int
+  +inventaire_id: int
+  +livre_id: int
+  +ecart: int
+}
+class AuthToken
+class AuthRefreshToken
+class PasswordReset
+
+User "1" --> "0..*" Emprunt
+User "1" --> "0..*" Reservation
+User "1" --> "0..*" Notification
+User "1" --> "0..*" Inventaire : admin_id
+User "1" --> "0..*" AuthToken
+User "1" --> "0..*" AuthRefreshToken
+User "1" --> "0..*" PasswordReset
+Livre "1" --> "0..*" Exemplaire
+Livre "1" --> "0..*" Emprunt
+Livre "1" --> "0..*" Reservation
+Livre "1" --> "0..*" InventaireLigne
+Exemplaire "1" --> "0..*" Emprunt
+Categorie "1" --> "0..*" Inventaire
+Inventaire "1" --> "1..*" InventaireLigne
+@enduml
+
+@startuml
+title Classes applicatives backend
+class Router
+class Response
+class Database
+class AuthMiddleware
+class AuthController
+class LivresController
+class UtilisateursController
+class EmpruntsController
+class ReservationsController
+class InventaireController
+class NotificationsController
+class SettingsController
+class SiteController
+class UserModel
+class LivreModel
+class EmpruntModel
+class ReservationModel
+class NotificationModel
+class ExemplaireModel
+class SettingsModel
+class CategorieModel
+class InventaireModel
+class InventaireLigneModel
+class AuthTokenModel
+class AuthRefreshTokenModel
+class PasswordResetModel
+class Mailer
+class SimplePdf
+class Validator
+
+Router --> AuthController
+Router --> LivresController
+Router --> UtilisateursController
+Router --> EmpruntsController
+Router --> ReservationsController
+Router --> InventaireController
+Router --> NotificationsController
+Router --> SettingsController
+Router --> SiteController
+
+AuthController --> AuthMiddleware
+AuthController --> UserModel
+AuthController --> AuthTokenModel
+AuthController --> AuthRefreshTokenModel
+AuthController --> PasswordResetModel
+
+EmpruntsController --> AuthMiddleware
+EmpruntsController --> EmpruntModel
+EmpruntsController --> ExemplaireModel
+EmpruntsController --> LivreModel
+EmpruntsController --> NotificationModel
+EmpruntsController --> SettingsModel
+EmpruntsController --> Mailer
+EmpruntsController --> SimplePdf
+
+ReservationsController --> ReservationModel
+ReservationsController --> LivreModel
+SiteController --> AuthMiddleware
+SiteController --> EmpruntModel
+SiteController --> ReservationModel
+SiteController --> NotificationModel
+NotificationsController --> NotificationModel
+NotificationsController --> SettingsModel
+NotificationsController --> ReservationModel
+NotificationsController --> Mailer
+UserModel --> Database
+LivreModel --> Database
+EmpruntModel --> Database
+ReservationModel --> Database
+NotificationModel --> Database
+@enduml
+
+@startuml
+title Sequence - Login admin + refresh
+actor "Admin Frontend" as UI
+participant AuthController as API
+participant AuthMiddleware as MW
+participant UserModel as UM
+participant AuthTokenModel as ATM
+participant AuthRefreshTokenModel as RTM
+
+UI -> API : POST /api/auth/login
+API -> UM : findByEmail(email)
+UM --> API : user
+API -> MW : generateToken(user.id)
+MW -> ATM : create(token)
+API -> RTM : create(refresh_token)
+API --> UI : token + refresh_token + user
+
+UI -> API : GET /api/auth/me (Bearer)
+API -> MW : requireAuth()
+MW -> ATM : findValid(token)
+MW --> API : user_id
+API -> UM : findById(user_id)
+API --> UI : user
+
+UI -> API : POST /api/auth/refresh
+API -> RTM : findValid(refresh)
+API -> RTM : revoke(old)
+API -> MW : generateToken(user_id)
+API -> RTM : create(new_refresh)
+API --> UI : new token pair
+@enduml
+
+@startuml
+title Sequence - Validation emprunt (admin)
+actor "Admin Frontend" as UI
+participant EmpruntsController as EC
+participant EmpruntModel as EM
+participant ExemplaireModel as EX
+participant LivreModel as LM
+participant SettingsModel as SM
+participant NotificationModel as NM
+participant SimplePdf as PDF
+participant Mailer as MAIL
+
+UI -> EC : POST /api/emprunts/valider {code}
+EC -> EM : findByCode(code)
+EM --> EC : emprunt en_attente
+EC -> LM : findById(livre_id)
+EC -> EX : getAvailableByLivreId(livre_id)
+EC -> SM : getAll() duree
+EC -> EM : updateValidation(...)
+EC -> EX : updateStatut(emprunte)
+EC -> LM : updateStockDisponible(stock-1)
+EC -> NM : create(emprunt_valide)
+EC -> PDF : buildSortieSheetPdf(...)
+EC -> MAIL : send(..., pdf)
+EC --> UI : ok + etat mail
+@enduml
+
+@startuml
+title Sequence - Retour emprunt et file reservation
+actor "Admin Frontend" as UI
+participant EmpruntsController as EC
+participant EmpruntModel as EM
+participant ExemplaireModel as EX
+participant LivreModel as LM
+participant ReservationModel as RM
+participant NotificationModel as NM
+participant SettingsModel as SM
+
+UI -> EC : PUT /api/emprunts/{id}/statut retourne
+EC -> EM : findById(id)
+EC -> EM : updateStatus(retourne)
+EC -> LM : updateStockDisponible(stock+1)
+EC -> EX : updateStatut(disponible)
+EC -> RM : findFirstActiveByLivreId(livre_id)
+alt reservation active
+  EC -> SM : getAll() delaiRetraitHeures
+  EC -> RM : markNotified(expiration)
+  EC -> NM : create(reservation_disponible)
+end
+EC -> NM : create(retour_confirme)
+EC --> UI : {ok:true}
+@enduml
+
+@startuml
+title Flux front admin - chargement global
+start
+:Token present dans AuthContext ?;
+if (oui) then (oui)
+  :DataContext.loadAllFromApi();
+  fork
+    :GET /api/livres;
+  fork again
+    :GET /api/utilisateurs;
+  fork again
+    :GET /api/emprunts;
+  fork again
+    :GET /api/reservations;
+  fork again
+    :GET /api/notifications;
+  fork again
+    :GET /api/categories;
+  fork again
+    :GET /api/inventaires;
+  fork again
+    :GET /api/settings;
+  end fork
+  :Maj des stores React;
+else (non)
+  :Stores vides ou mode demo;
+endif
+stop
+@enduml

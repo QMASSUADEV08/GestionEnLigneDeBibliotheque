@@ -1,0 +1,24 @@
+﻿sequenceDiagram
+  participant UI as Admin Frontend
+  participant EC as EmpruntsController
+  participant EM as EmpruntModel
+  participant EX as ExemplaireModel
+  participant LM as LivreModel
+  participant SM as SettingsModel
+  participant NM as NotificationModel
+  participant PDF as SimplePdf
+  participant MAIL as Mailer
+
+  UI->>EC: POST /api/emprunts/valider {code}
+  EC->>EM: findByCode(code)
+  EM-->>EC: emprunt en_attente
+  EC->>LM: findById(livre_id)
+  EC->>EX: getAvailableByLivreId(livre_id)
+  EC->>SM: getAll() (duree)
+  EC->>EM: updateValidation(id,date,retour)
+  EC->>EX: updateStatut(exemplaire,emprunte)
+  EC->>LM: updateStockDisponible(stock-1)
+  EC->>NM: create(type=emprunt_valide)
+  EC->>PDF: buildSortieSheetPdf(...)
+  EC->>MAIL: send(email, fiche PDF)
+  EC-->>UI: {ok, mail_sent, mail_error}

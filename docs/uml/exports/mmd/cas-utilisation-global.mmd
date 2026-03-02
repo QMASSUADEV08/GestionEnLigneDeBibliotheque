@@ -1,0 +1,47 @@
+﻿flowchart LR
+  Admin[(Administrateur)]
+  Lecteur[(Lecteur)]
+  Job[(Cron/Operateur)]
+
+  subgraph Systeme[BibliothequeNumerique]
+    UC1[Se connecter]
+    UC2[Gerer livres]
+    UC3[Gerer categories]
+    UC4[Gerer utilisateurs]
+    UC5[Gerer emprunts]
+    UC6[Valider code retrait]
+    UC7[Gerer reservations]
+    UC8[Executer inventaire]
+    UC9[Configurer parametres]
+    UC10[Lancer relances notifications]
+    UC11[Consulter notifications]
+
+    UC12[Consulter catalogue]
+    UC13[Creer demande emprunt]
+    UC14[Creer reservation]
+    UC15[Confirmer/annuler reservation]
+    UC16[Voir mes emprunts]
+    UC17[Voir mes notifications]
+  end
+
+  Admin --> UC1
+  Admin --> UC2
+  Admin --> UC3
+  Admin --> UC4
+  Admin --> UC5
+  Admin --> UC6
+  Admin --> UC7
+  Admin --> UC8
+  Admin --> UC9
+  Admin --> UC10
+  Admin --> UC11
+
+  Lecteur --> UC1
+  Lecteur --> UC12
+  Lecteur --> UC13
+  Lecteur --> UC14
+  Lecteur --> UC15
+  Lecteur --> UC16
+  Lecteur --> UC17
+
+  Job --> UC10

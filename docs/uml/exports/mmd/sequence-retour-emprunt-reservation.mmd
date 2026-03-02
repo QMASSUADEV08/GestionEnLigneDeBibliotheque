@@ -1,0 +1,23 @@
+﻿sequenceDiagram
+  participant UI as Admin Frontend
+  participant EC as EmpruntsController
+  participant EM as EmpruntModel
+  participant EX as ExemplaireModel
+  participant LM as LivreModel
+  participant RM as ReservationModel
+  participant NM as NotificationModel
+  participant SM as SettingsModel
+
+  UI->>EC: PUT /api/emprunts/{id}/statut {retourne}
+  EC->>EM: findById(id)
+  EC->>EM: updateStatus(retourne)
+  EC->>LM: updateStockDisponible(stock+1)
+  EC->>EX: updateStatut(exemplaire,disponible)
+  EC->>RM: findFirstActiveByLivreId(livre_id)
+  alt reservation active trouvee
+    EC->>SM: getAll() delaiRetraitHeures
+    EC->>RM: markNotified(reservation, expiration)
+    EC->>NM: create(reservation_disponible)
+  end
+  EC->>NM: create(retour_confirme)
+  EC-->>UI: {ok:true}

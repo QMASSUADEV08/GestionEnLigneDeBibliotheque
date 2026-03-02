@@ -1,0 +1,100 @@
+﻿classDiagram
+  class Router {
+    +get(path, handler)
+    +post(path, handler)
+    +put(path, handler)
+    +delete(path, handler)
+    +dispatch(method, uri)
+  }
+
+  class Response {
+    +json(data, status)
+  }
+
+  class Database {
+    +connection()
+    +fetchAll(sql, params)
+    +fetchOne(sql, params)
+    +execute(sql, params)
+    +lastInsertId()
+  }
+
+  class AuthMiddleware {
+    +requireAuth()
+    +requireAdmin()
+    +generateToken(userId)
+    +getUserId()
+    +getCurrentUser()
+  }
+
+  class AuthController
+  class LivresController
+  class UtilisateursController
+  class EmpruntsController
+  class ReservationsController
+  class InventaireController
+  class NotificationsController
+  class SettingsController
+  class SiteController
+
+  class UserModel
+  class LivreModel
+  class EmpruntModel
+  class ReservationModel
+  class NotificationModel
+  class ExemplaireModel
+  class SettingsModel
+  class CategorieModel
+  class InventaireModel
+  class InventaireLigneModel
+  class AuthTokenModel
+  class AuthRefreshTokenModel
+  class PasswordResetModel
+
+  class Mailer
+  class SimplePdf
+  class Validator
+
+  Router --> AuthController
+  Router --> LivresController
+  Router --> UtilisateursController
+  Router --> EmpruntsController
+  Router --> ReservationsController
+  Router --> InventaireController
+  Router --> NotificationsController
+  Router --> SettingsController
+  Router --> SiteController
+
+  AuthController --> AuthMiddleware
+  AuthController --> UserModel
+  AuthController --> AuthTokenModel
+  AuthController --> AuthRefreshTokenModel
+  AuthController --> PasswordResetModel
+
+  EmpruntsController --> AuthMiddleware
+  EmpruntsController --> EmpruntModel
+  EmpruntsController --> ExemplaireModel
+  EmpruntsController --> LivreModel
+  EmpruntsController --> NotificationModel
+  EmpruntsController --> SettingsModel
+  EmpruntsController --> Mailer
+  EmpruntsController --> SimplePdf
+
+  ReservationsController --> ReservationModel
+  ReservationsController --> LivreModel
+
+  SiteController --> AuthMiddleware
+  SiteController --> EmpruntModel
+  SiteController --> ReservationModel
+  SiteController --> NotificationModel
+
+  NotificationsController --> NotificationModel
+  NotificationsController --> SettingsModel
+  NotificationsController --> ReservationModel
+  NotificationsController --> Mailer
+
+  UserModel --> Database
+  LivreModel --> Database
+  EmpruntModel --> Database
+  ReservationModel --> Database
+  NotificationModel --> Database
