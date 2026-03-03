@@ -1,0 +1,227 @@
+.livres-hero {
+  padding-top: 34px;
+  padding-bottom: 60px;
+  min-height: 460px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(250, 252, 255, 0.94) 0%,
+      rgba(248, 251, 255, 0.9) 32%,
+      rgba(248, 251, 255, 0.4) 56%,
+      rgba(248, 251, 255, 0) 76%
+    ),
+    url('../../../assets/livres-hero-bg.jpg');
+  background-size: cover;
+  background-position: center 82%;
+  background-repeat: no-repeat;
+}
+
+.livres-hero__header-switch {
+  max-width: 760px;
+  animation: livresHeroTextIn 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.livres-hero__eyebrow {
+  display: inline-flex;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 12px;
+  font-weight: 800;
+  color: rgba(15, 31, 59, 0.68);
+  position: relative;
+}
+
+.livres-hero__eyebrow::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  width: 52px;
+  height: 2px;
+  background: var(--brand-burgundy);
+  animation: livresHeroLineIn 0.8s ease forwards;
+}
+
+.livres-hero__header-switch h2 {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: clamp(30px, 4vw, 46px);
+  color: var(--brand-burgundy);
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+.livres-hero__header-switch p {
+  max-width: 620px;
+  color: #56667a;
+  line-height: 1.65;
+}
+
+.livres-hero__stats {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 760px;
+}
+
+.livres-hero__stat-card {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(15, 31, 59, 0.14);
+  padding: 10px 12px;
+  box-shadow: 0 8px 18px rgba(15, 31, 59, 0.08);
+}
+
+.livres-hero__stat-card span {
+  display: block;
+  font-size: 11px;
+  color: #5c6a7d;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 3px;
+  font-weight: 700;
+}
+
+.livres-hero__stat-card strong {
+  font-size: 23px;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  color: var(--brand-burgundy);
+  line-height: 1;
+}
+
+.livres-hero__title-char,
+.livres-hero__desc-word {
+  display: inline-block;
+  opacity: 0;
+}
+
+.livres-hero__title-char--mode-0 {
+  animation: livresCharRise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.livres-hero__title-char--mode-1 {
+  animation: livresCharSlide 0.58s ease forwards;
+}
+
+.livres-hero__title-char--mode-2 {
+  animation: livresCharScale 0.62s ease forwards;
+}
+
+.livres-hero__desc-word--mode-0 {
+  animation: livresWordFadeUp 0.52s ease forwards;
+}
+
+.livres-hero__desc-word--mode-1 {
+  animation: livresWordFadeRight 0.5s ease forwards;
+}
+
+.livres-hero__desc-word--mode-2 {
+  animation: livresWordBlurIn 0.55s ease forwards;
+}
+
+@keyframes livresHeroTextIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes livresHeroLineIn {
+  from {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  to {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+@keyframes livresCharRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes livresCharSlide {
+  from {
+    opacity: 0;
+    transform: translateX(8px) translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@keyframes livresCharScale {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes livresWordFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes livresWordFadeRight {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes livresWordBlurIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@media (max-width: 920px) {
+  .livres-hero__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .livres-hero__stats {
+    grid-template-columns: 1fr;
+  }
+}

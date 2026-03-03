@@ -1,0 +1,313 @@
+.experience-uiya {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 380px at 15% -20%, rgba(15, 31, 59, 0.08), transparent 62%),
+    radial-gradient(720px 320px at 85% 120%, rgba(139, 31, 47, 0.1), transparent 60%),
+    linear-gradient(180deg, #f9fbfe 0%, #f3f7fc 100%);
+}
+
+.experience-uiya::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.55), transparent 35%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(15, 31, 59, 0.02) 0,
+      rgba(15, 31, 59, 0.02) 1px,
+      transparent 1px,
+      transparent 22px
+    );
+  pointer-events: none;
+}
+
+.experience-uiya .section-header {
+  position: relative;
+  z-index: 1;
+}
+
+.experience-uiya .section-header h2,
+.experience-uiya .section-header p {
+  max-width: 760px;
+}
+
+.experience-uiya__grid {
+  position: relative;
+  z-index: 1;
+  gap: 18px;
+}
+
+.experience-uiya .feature-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px;
+  border: 1px solid rgba(15, 31, 59, 0.14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.98)),
+    #ffffff;
+  box-shadow:
+    0 14px 30px rgba(15, 31, 59, 0.1),
+    0 3px 8px rgba(15, 31, 59, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.32s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.32s ease;
+}
+
+.experience-uiya .feature-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand-navy), var(--brand-burgundy));
+}
+
+.experience-uiya .feature-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(130deg, rgba(15, 31, 59, 0.08), transparent 30%, transparent 70%, rgba(139, 31, 47, 0.08));
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+}
+
+.experience-uiya .feature-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(139, 31, 47, 0.34);
+  box-shadow:
+    0 18px 34px rgba(15, 31, 59, 0.13),
+    0 5px 12px rgba(139, 31, 47, 0.08);
+}
+
+.experience-uiya .feature-card:hover::after {
+  opacity: 1;
+}
+
+.experience-uiya .feature-card:focus-within {
+  transform: translateY(-3px);
+  border-color: rgba(139, 31, 47, 0.4);
+  box-shadow:
+    0 18px 34px rgba(15, 31, 59, 0.14),
+    0 5px 12px rgba(139, 31, 47, 0.1);
+}
+
+.experience-uiya .feature-card__index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 10px;
+  border-radius: 3px;
+  background: rgba(15, 31, 59, 0.09);
+  color: var(--brand-navy);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.experience-uiya .feature-card__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(139, 31, 47, 0.12);
+  color: var(--brand-burgundy);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.experience-uiya .feature-card h4 {
+  color: var(--brand-navy);
+  margin-bottom: 8px;
+}
+
+.experience-uiya .feature-card p {
+  color: #56657a;
+  line-height: 1.58;
+}
+
+.experience-uiya .feature-card__caption {
+  display: block;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(15, 31, 59, 0.13);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand-navy);
+}
+
+.experience-uiya__barre {
+  position: relative;
+  z-index: 1;
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 5px;
+  border: 1px solid rgba(15, 31, 59, 0.16);
+  background:
+    linear-gradient(100deg, rgba(255, 255, 255, 0.96), rgba(248, 251, 255, 0.96)),
+    #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: 0 12px 26px rgba(15, 31, 59, 0.09);
+}
+
+.experience-uiya__barre::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(180deg, var(--brand-navy), var(--brand-burgundy));
+}
+
+.experience-uiya__barre strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--brand-navy);
+  font-size: 18px;
+}
+
+.experience-uiya__barre span {
+  color: #59687b;
+  font-size: 14px;
+}
+
+.experience-uiya__barre .btn {
+  border-radius: 4px;
+  border-color: rgba(15, 31, 59, 0.18);
+  background: rgba(15, 31, 59, 0.06);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.experience-uiya__barre .btn:hover {
+  transform: translateY(-1px);
+  background: rgba(139, 31, 47, 0.1);
+  border-color: rgba(139, 31, 47, 0.34);
+  color: var(--brand-burgundy);
+}
+
+.experience-uiya__hint {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.experience-uiya__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(15, 31, 59, 0.14);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--brand-navy);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.experience-uiya__tag::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--brand-burgundy);
+}
+
+.experience-uiya .feature-card.reveal.is-visible,
+.experience-uiya__barre.reveal.is-visible,
+.experience-uiya__hint.reveal.is-visible {
+  animation: uiya-premium-enter 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.experience-uiya .feature-card.reveal.is-visible:nth-child(1) {
+  animation-delay: 0.04s;
+}
+
+.experience-uiya .feature-card.reveal.is-visible:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.experience-uiya .feature-card.reveal.is-visible:nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.experience-uiya__barre.reveal.is-visible {
+  animation-delay: 0.24s;
+}
+
+.experience-uiya__hint.reveal.is-visible {
+  animation-delay: 0.3s;
+}
+
+.experience-uiya__hint.reveal.is-visible .experience-uiya__tag {
+  animation: uiya-tag-pop 0.4s ease both;
+}
+
+.experience-uiya__hint.reveal.is-visible .experience-uiya__tag:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.experience-uiya__hint.reveal.is-visible .experience-uiya__tag:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+@keyframes uiya-premium-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes uiya-tag-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-uiya .feature-card,
+  .experience-uiya__barre .btn {
+    transition: none;
+  }
+
+  .experience-uiya .feature-card.reveal.is-visible,
+  .experience-uiya__barre.reveal.is-visible,
+  .experience-uiya__hint.reveal.is-visible,
+  .experience-uiya__hint.reveal.is-visible .experience-uiya__tag {
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .experience-uiya__barre {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .experience-uiya__barre .btn {
+    width: 100%;
+  }
+}

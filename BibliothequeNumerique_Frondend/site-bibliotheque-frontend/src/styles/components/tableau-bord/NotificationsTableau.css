@@ -1,0 +1,19 @@
+﻿.dashboard__panel {
+  background: var(--surface-2);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+  border: 1px solid rgba(225, 216, 207, 0.6);
+}
+
+.notifications {
+  display: grid;
+  gap: 12px;
+}
+
+.notification {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}

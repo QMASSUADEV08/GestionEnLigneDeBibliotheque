@@ -1,0 +1,235 @@
+﻿
+.livres-page {
+  position: relative;
+}
+
+.livres-overview {
+  padding-top: 34px;
+}
+
+.livres-overview__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.livres-stat-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 31, 59, 0.14);
+  border-radius: 8px;
+  padding: 14px 16px;
+  box-shadow: 0 10px 22px rgba(15, 31, 59, 0.08);
+  display: grid;
+  gap: 6px;
+}
+
+.livres-stat-card span {
+  font-size: 12px;
+  color: #5e6c80;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.livres-stat-card strong {
+  font-size: 30px;
+  line-height: 1;
+  color: var(--brand-burgundy);
+  font-family: 'Georgia', 'Times New Roman', serif;
+}
+
+.livres-catalogue-top {
+  display: flex;
+  gap: 18px;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+
+.livres-catalogue-top__meta {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+}
+
+.livres-catalogue-top__meta p {
+  color: #516078;
+  font-size: 14px;
+}
+
+.livres-catalogue-top__sort {
+  min-width: 220px;
+  display: grid;
+  gap: 7px;
+}
+
+.livres-catalogue-top__sort label {
+  font-size: 12px;
+  color: #5d6a7d;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.livres-catalogue-top__sort select {
+  padding: 10px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(15, 31, 59, 0.18);
+  font-size: 14px;
+  background: #ffffff;
+  color: var(--brand-slate);
+}
+
+.livres-catalogue-top__sort select:focus {
+  outline: none;
+  border-color: rgba(139, 31, 47, 0.45);
+  box-shadow: 0 0 0 3px rgba(139, 31, 47, 0.1);
+}
+
+.livres-help {
+  padding-top: 30px;
+}
+
+.livres-help__card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 31, 59, 0.14);
+  border-left: 5px solid var(--brand-burgundy);
+  padding: 22px 24px;
+  color: var(--brand-slate);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: 0 8px 18px rgba(15, 31, 59, 0.08);
+}
+
+.livres-help__eyebrow {
+  display: inline-flex;
+  margin-bottom: 10px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: #5e6a7d;
+  font-weight: 700;
+}
+
+.livres-help__card h3 {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: clamp(20px, 2.8vw, 30px);
+  margin-bottom: 8px;
+  max-width: 760px;
+  color: var(--brand-navy);
+}
+
+.livres-help__card p {
+  color: #5b677a;
+  max-width: 700px;
+  line-height: 1.55;
+}
+
+.livres-help__actions {
+  display: grid;
+  gap: 8px;
+  min-width: 250px;
+}
+
+.livres-help__actions .btn--ghost {
+  background: #f3f6fa;
+  color: var(--brand-slate);
+  border-color: rgba(15, 31, 59, 0.16);
+}
+
+.livres-help__actions .btn--ghost:hover {
+  background: #e9eef5;
+}
+
+.livres-pagination {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.livres-pagination__pages {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.livres-pagination .btn {
+  min-height: 30px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(15, 31, 59, 0.16);
+  background: #fff;
+}
+
+.livres-pagination__page {
+  min-width: 30px;
+  height: 30px;
+  border: 1px solid rgba(15, 31, 59, 0.16);
+  background: #fff;
+  color: #3d4b61;
+  font-weight: 600;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.livres-pagination__page:hover {
+  background: #f5f7fa;
+}
+
+.livres-pagination__page.is-active {
+  background: var(--brand-burgundy);
+  border-color: var(--brand-burgundy);
+  color: #ffffff;
+}
+
+.livres-pagination .btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1100px) {
+  .livres-overview__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .livres-help__card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .livres-help__actions {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .livres-catalogue-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .livres-catalogue-top__sort {
+    min-width: 0;
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 620px) {
+  .livres-overview__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .livres-help__actions {
+    grid-template-columns: 1fr;
+  }
+}

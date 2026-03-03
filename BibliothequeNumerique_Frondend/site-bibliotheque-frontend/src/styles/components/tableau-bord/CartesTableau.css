@@ -1,0 +1,26 @@
+﻿.dashboard__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.dashboard-card {
+  background: var(--surface-2);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(225, 216, 207, 0.6);
+}
+
+.dashboard-card strong {
+  display: block;
+  font-size: 24px;
+  margin: 8px 0;
+}
+
+@media (max-width: 720px) {
+  .dashboard__cards {
+    grid-template-columns: 1fr;
+  }
+}

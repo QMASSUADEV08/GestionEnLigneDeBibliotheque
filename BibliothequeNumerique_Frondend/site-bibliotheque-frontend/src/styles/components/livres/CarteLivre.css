@@ -1,0 +1,115 @@
+.book-simple {
+  display: block;
+  overflow: hidden;
+  transition: transform 0.22s ease;
+}
+
+.book-simple:hover {
+  transform: translateY(-3px);
+}
+
+.book-simple__cover-wrap {
+  background: #ffffff;
+  border: 1px solid #e2e6ec;
+  padding: 6px;
+  box-shadow: 0 8px 20px rgba(15, 31, 59, 0.08);
+  width: 82%;
+  max-width: 118px;
+  margin: 0 auto;
+}
+
+.book-simple__cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+  background: #e9edf2;
+}
+
+.book-simple__body {
+  padding: 4px 2px 1px;
+  width: 82%;
+  max-width: 118px;
+  margin: 0 auto;
+}
+
+.book-simple__body h4 {
+  font-family: 'Georgia', serif;
+  color: var(--brand-navy);
+  font-size: 13px;
+  line-height: 1.35;
+  margin-bottom: 2px;
+}
+
+.book-simple__body p {
+  color: #7a8698;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.book-simple__category {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 10px;
+  color: #2a3448;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  padding: 2px 6px;
+  border: 1px solid #d9e0ea;
+  background: #eef2f7;
+}
+
+.book-simple__category--gestion {
+  background: #e7f4ff;
+  border-color: #b9daf6;
+  color: #114874;
+}
+
+.book-simple__category--informatique {
+  background: #ece7ff;
+  border-color: #cfc2ff;
+  color: #3d2a8f;
+}
+
+.book-simple__category--economie {
+  background: #e8f7eb;
+  border-color: #b9e6c2;
+  color: #1f6a34;
+}
+
+.book-simple__category--droit {
+  background: #ffe9e8;
+  border-color: #f5c3bf;
+  color: #8f2b28;
+}
+
+.book-simple__category--sciences {
+  background: #e6f8f6;
+  border-color: #b5e5df;
+  color: #1c655f;
+}
+
+.book-simple__category--lettres {
+  background: #fff2e4;
+  border-color: #f0d0ab;
+  color: #7a4b17;
+}
+
+.book-simple__category--psychologie {
+  background: #ffecf4;
+  border-color: #f3bfd6;
+  color: #852752;
+}
+
+.book-simple__category--education {
+  background: #edf2ff;
+  border-color: #c5d4fb;
+  color: #2f4d91;
+}
+
+.book-simple__category--art-et-culture {
+  background: #fff0dd;
+  border-color: #f3d0a0;
+  color: #7f4e14;
+}

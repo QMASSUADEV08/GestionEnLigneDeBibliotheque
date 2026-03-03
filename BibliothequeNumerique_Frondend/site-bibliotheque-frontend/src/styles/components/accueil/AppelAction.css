@@ -1,0 +1,66 @@
+.cta {
+  margin: 36px 7vw 72px;
+  padding: 28px;
+  border-radius: 5px;
+  border: 1px solid rgba(15, 31, 59, 0.16);
+  background:
+    linear-gradient(120deg, rgba(15, 31, 59, 0.04), transparent 34%),
+    linear-gradient(320deg, rgba(139, 31, 47, 0.08), transparent 36%),
+    #ffffff;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  box-shadow: 0 12px 24px rgba(15, 31, 59, 0.08);
+}
+
+.cta h2 {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  margin-bottom: 8px;
+  color: var(--brand-burgundy);
+}
+
+.cta p {
+  color: #2f3e57;
+  line-height: 1.58;
+  max-width: 620px;
+}
+
+.cta__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cta__actions .btn {
+  border-radius: 4px;
+  min-width: 178px;
+  justify-content: center;
+}
+
+.cta.reveal.is-visible {
+  animation: cta-enter 0.52s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes cta-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 860px) {
+  .cta {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+
+  .cta__actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+}

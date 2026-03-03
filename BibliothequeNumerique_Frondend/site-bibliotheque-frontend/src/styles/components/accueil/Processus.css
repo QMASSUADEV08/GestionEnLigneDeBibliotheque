@@ -1,0 +1,118 @@
+.process-section {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(760px 280px at 6% -10%, rgba(15, 31, 59, 0.08), transparent 60%),
+    radial-gradient(640px 260px at 96% 120%, rgba(139, 31, 47, 0.09), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #f6f9fd 100%);
+}
+
+.process-section .section-header {
+  position: relative;
+  z-index: 1;
+}
+
+.process {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.process::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: calc(16.66% + 18px);
+  width: calc(66.66% - 36px);
+  height: 2px;
+  background: linear-gradient(90deg, rgba(15, 31, 59, 0.35), rgba(139, 31, 47, 0.35));
+  z-index: 0;
+}
+
+.process__step {
+  position: relative;
+  z-index: 1;
+  padding: 20px;
+  border-radius: 6px;
+  border: 1px solid rgba(15, 31, 59, 0.15);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 22px rgba(15, 31, 59, 0.08);
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.process__step:hover {
+  transform: translateY(-3px);
+  border-color: rgba(139, 31, 47, 0.34);
+  box-shadow: 0 14px 28px rgba(15, 31, 59, 0.12);
+}
+
+.process__numero {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: linear-gradient(140deg, var(--brand-navy), #1c335b);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow: 0 8px 16px rgba(15, 31, 59, 0.22);
+}
+
+.process__step h4 {
+  margin: 14px 0 8px;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  color: var(--brand-navy);
+}
+
+.process__step p {
+  color: #5b687b;
+  line-height: 1.55;
+}
+
+.process__step.reveal.is-visible {
+  animation: process-enter 0.58s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.process__step.reveal.is-visible:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.process__step.reveal.is-visible:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+@keyframes process-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process__step {
+    transition: none;
+  }
+
+  .process__step.reveal.is-visible {
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .process {
+    grid-template-columns: 1fr;
+  }
+
+  .process::before {
+    display: none;
+  }
+}
