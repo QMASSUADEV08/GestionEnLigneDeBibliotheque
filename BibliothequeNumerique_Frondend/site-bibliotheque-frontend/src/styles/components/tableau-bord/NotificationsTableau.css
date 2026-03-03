@@ -1,19 +1,45 @@
 ﻿.dashboard__panel {
-  background: var(--surface-2);
-  border-radius: 18px;
-  padding: 22px;
-  box-shadow: var(--shadow);
-  margin-bottom: 18px;
-  border: 1px solid rgba(225, 216, 207, 0.6);
+  background: #ffffff;
+  padding: 20px;
+  box-shadow: 0 14px 28px rgba(15, 31, 59, 0.08);
+  margin-bottom: 16px;
+  border: 1px solid rgba(15, 31, 59, 0.12);
+}
+
+.dashboard__empty {
+  color: #667085;
+  padding: 14px 0 4px;
 }
 
 .notifications {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .notification {
   padding: 14px;
-  border-radius: 12px;
-  background: var(--accent-soft);
+  background: linear-gradient(140deg, #f8fbff, #eef4ff);
+  border: 1px solid #d6e2f4;
+  display: grid;
+  gap: 5px;
+}
+
+.notification__chip {
+  width: fit-content;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #2152a6;
+  background: rgba(37, 99, 235, 0.12);
+  padding: 4px 8px;
+  font-weight: 700;
+}
+
+.notification strong {
+  color: #102746;
+}
+
+.notification p {
+  color: #5e6f87;
+  font-size: 14px;
 }

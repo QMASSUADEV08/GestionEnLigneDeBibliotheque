@@ -1,47 +1,106 @@
 ﻿.dashboard__panel {
-  background: var(--surface-2);
-  border-radius: 18px;
-  padding: 22px;
-  box-shadow: var(--shadow);
-  margin-bottom: 18px;
-  border: 1px solid rgba(225, 216, 207, 0.6);
+  background: #ffffff;
+  padding: 20px;
+  box-shadow: 0 14px 28px rgba(15, 31, 59, 0.08);
+  margin-bottom: 16px;
+  border: 1px solid rgba(15, 31, 59, 0.12);
+}
+
+.dashboard__panel h3 {
+  color: #152b4d;
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+.dashboard__empty {
+  color: #667085;
+  padding: 14px 0 4px;
 }
 
 .table {
   display: grid;
-  gap: 10px;
+  gap: 4px;
 }
 
 .table__row {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: 2.2fr 1fr 1fr 1fr;
   gap: 12px;
   align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 11px 0;
+  border-bottom: 1px solid #edf2f8;
+}
+
+.table__row--with-actions {
+  grid-template-columns: 2.2fr 1fr 1fr 1fr 1.2fr;
 }
 
 .table__head {
-  font-size: 12px;
-  color: var(--muted);
+  font-size: 11px;
+  color: #667085;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  border-bottom: 1px solid var(--line);
+  letter-spacing: 0.11em;
 }
 
 .table__row span small {
   display: block;
-  color: var(--muted);
+  color: #7b879a;
   font-size: 12px;
+  margin-top: 2px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status-badge.is-pending {
+  background: rgba(245, 158, 11, 0.14);
+  color: #a15f00;
+}
+
+.status-badge.is-valid {
+  background: rgba(34, 197, 94, 0.15);
+  color: #1f7a3f;
+}
+
+.status-badge.is-refused {
+  background: rgba(198, 37, 37, 0.14);
+  color: #a32020;
 }
 
 .code {
   font-weight: 700;
-  color: var(--brand-navy);
+  color: #0f1f3b;
+  letter-spacing: 0.03em;
 }
 
-@media (max-width: 720px) {
-  .table__row {
+.table__action {
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  color: #1f56a4;
+  background: rgba(37, 99, 235, 0.08);
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.table__action:disabled {
+  border-color: rgba(100, 116, 139, 0.2);
+  color: #64748b;
+  background: rgba(100, 116, 139, 0.1);
+  cursor: not-allowed;
+}
+
+@media (max-width: 1000px) {
+  .table__row,
+  .table__row--with-actions {
     grid-template-columns: 1fr;
+    gap: 6px;
   }
 }

@@ -1,4 +1,4 @@
-import '../../styles/components/mise-en-page/Navigation.css'
+﻿import '../../styles/components/mise-en-page/Navigation.css'
 import { Lien } from '../../routeur'
 import { utiliserAuth } from '../../context/ContexteAuth'
 import { useEffect, useRef, useState } from 'react'
@@ -13,6 +13,7 @@ const liensNavigation = [
 export const Navigation = () => {
   const { utilisateur, deconnexion } = utiliserAuth()
   const [menuOuvert, setMenuOuvert] = useState(false)
+  const [menuDashboardOuvert, setMenuDashboardOuvert] = useState(false)
   const menuRef = useRef(null)
 
   useEffect(() => {
@@ -20,13 +21,14 @@ export const Navigation = () => {
       if (!menuRef.current) return
       if (!menuRef.current.contains(event.target)) {
         setMenuOuvert(false)
+        setMenuDashboardOuvert(false)
       }
     }
-    if (menuOuvert) {
+    if (menuOuvert || menuDashboardOuvert) {
       document.addEventListener('click', fermerMenu)
     }
     return () => document.removeEventListener('click', fermerMenu)
-  }, [menuOuvert])
+  }, [menuOuvert, menuDashboardOuvert])
 
   return (
     <header className="nav">
@@ -35,7 +37,6 @@ export const Navigation = () => {
           <img src={logo} alt="UIYA Bibliotheque" />
           <div>
             <span>UIYA Bibliotheque</span>
-            <small>Universite Internationale de Yamoussoukro</small>
           </div>
         </Lien>
 
@@ -63,21 +64,40 @@ export const Navigation = () => {
                 {item.label}
               </Lien>
             ))}
-            {utilisateur && (
-              <Lien to="/tableau-de-bord" className="nav__link" onClick={() => setMenuOuvert(false)}>
-                Tableau de bord
-              </Lien>
-            )}
           </nav>
 
           <div className="nav__actions">
             {utilisateur ? (
-              <>
-                <span className="nav__user">{utilisateur.name}</span>
-                <button type="button" className="btn btn--ghost" onClick={deconnexion}>
-                  Deconnexion
+              <div className="nav__profile-menu">
+                <button
+                  type="button"
+                  className="btn btn--ghost nav__profile-btn"
+                  onClick={() => setMenuDashboardOuvert((v) => !v)}
+                  aria-label="Ouvrir le menu utilisateur"
+                >
+                  <span className="nav__person-icon" aria-hidden="true" />
+                  <span>{menuDashboardOuvert ? '^' : 'v'}</span>
                 </button>
-              </>
+                {menuDashboardOuvert ? (
+                  <div className="nav__profile-dropdown">
+                    <Lien to="/tableau-de-bord" onClick={() => setMenuDashboardOuvert(false)}>
+                      Tableau de bord
+                    </Lien>
+                    <Lien to="/paramettre" onClick={() => setMenuDashboardOuvert(false)}>
+                      Paramettre
+                    </Lien>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuDashboardOuvert(false)
+                        deconnexion()
+                      }}
+                    >
+                      Deconnexion
+                    </button>
+                  </div>
+                ) : null}
+              </div>
             ) : (
               <>
                 <Lien to="/connexion" className="btn btn--ghost" onClick={() => setMenuOuvert(false)}>
@@ -94,7 +114,3 @@ export const Navigation = () => {
     </header>
   )
 }
-
-
-
-

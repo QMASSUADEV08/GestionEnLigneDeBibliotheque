@@ -1,81 +1,276 @@
-﻿.auth-card {
+.auth-card {
+  background: #f2f4f7;
+  border: none;
+  box-shadow: none;
+  display: grid;
+  align-content: stretch;
+}
+
+.auth-card--fullpage {
+  min-height: 100vh;
+  width: 100vw;
+  padding: 0;
+}
+
+.auth-login-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f2f4f7;
+}
+
+.auth-login-shell__left {
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.auth-login-shell__brand {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-weight: 800;
+  color: #c62525;
+}
+
+.auth-login-shell__switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(440px, 100%);
+  padding: 4px;
+  border: 1px solid #d7deea;
   background: #ffffff;
-  padding: 28px;
-  box-shadow: 0 20px 36px rgba(15, 31, 59, 0.14);
+  gap: 6px;
+}
+
+.auth-login-shell__switch button {
+  border: none;
+  background: transparent;
+  color: #56617a;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 10px;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.auth-login-shell__switch button.is-active {
+  background: #0f1f3b;
+  color: #ffffff;
+}
+
+.auth-login-shell__switch button:hover {
+  transform: translateY(-1px);
+}
+
+.auth-login-shell__content {
+  animation: auth-enter-left 0.45s ease;
+}
+
+.auth-login-shell__left h2 {
+  margin-top: 8px;
+  color: #111827;
+  font-size: clamp(34px, 4vw, 46px);
+  line-height: 1.05;
+}
+
+.auth-login-shell__subtitle {
+  color: #6b7280;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.auth-login-shell form {
+  width: min(440px, 100%);
   display: grid;
-  gap: 18px;
-  border: 1px solid rgba(15, 31, 59, 0.14);
-  align-content: start;
+  gap: 10px;
 }
 
-.auth-card h2 {
-  font-family: 'Georgia', 'Times New Roman', serif;
-  color: var(--brand-navy);
-  margin-bottom: 4px;
-}
-
-.auth-card > div p {
-  color: #5c6a7f;
-  line-height: 1.5;
-}
-
-.auth-card form {
-  display: grid;
-  gap: 14px;
-}
-
-.auth-card label {
+.auth-login-shell label {
   display: grid;
   gap: 6px;
   font-size: 12px;
-  color: #5f6d82;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   font-weight: 700;
+  color: #4b5563;
 }
 
-.auth-card input {
+.auth-login-shell input {
   padding: 11px 12px;
-  border-radius: 0;
-  border: 1px solid rgba(15, 31, 59, 0.2);
-  background: #fbfcfe;
-  color: var(--brand-slate);
+  border: 1px solid #d7deea;
+  background: #ffffff;
+  color: #111827;
 }
 
-.auth-card input:focus {
+.auth-login-shell input:focus {
   outline: none;
-  border-color: rgba(139, 31, 47, 0.45);
-  box-shadow: 0 0 0 3px rgba(139, 31, 47, 0.1);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-.auth-card .btn {
+.auth-login-shell .btn {
   width: 100%;
-  margin-top: 2px;
+  margin-top: 4px;
+  border-radius: 0;
+}
+
+.auth-login-shell .btn--primary {
+  background: #c62525;
+  box-shadow: none;
+}
+
+.auth-login-shell .btn--primary:hover {
+  background: #ac1e1e;
+  box-shadow: none;
+}
+
+.auth-login-shell__options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.auth-login-shell__remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .auth-card__footer {
+  width: min(440px, 100%);
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #d8dde7;
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 13px;
-  color: var(--muted);
-  border-top: 1px solid rgba(15, 31, 59, 0.1);
-  padding-top: 12px;
+  color: #6b7280;
 }
 
-.auth-card__footer a {
-  color: var(--brand-burgundy);
+.auth-login-shell__link {
+  background: transparent;
+  border: none;
+  color: #c62525;
   font-weight: 700;
+  cursor: pointer;
 }
 
-@media (max-width: 720px) {
-  .auth-card {
-    padding: 20px;
+.auth-login-shell__right {
+  background: linear-gradient(165deg, #ffffff 0%, #f8fafc 55%, #f1f5f9 100%);
+  border-left: 1px solid #e1e7ef;
+  display: flex;
+}
+
+.auth-login-shell__panel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 42px;
+  gap: 10px;
+  animation: auth-enter-right 0.55s ease;
+}
+
+.auth-login-shell__panel-brand {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-weight: 800;
+  color: #c62525;
+}
+
+.auth-login-shell__panel h3 {
+  color: #111827;
+  font-size: clamp(28px, 3.3vw, 38px);
+  line-height: 1.1;
+}
+
+.auth-login-shell__panel p {
+  color: #6b7280;
+  font-size: 15px;
+  max-width: 560px;
+}
+
+.auth-login-shell__features {
+  margin: 8px 0 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(130px, 1fr));
+  gap: 8px;
+  width: min(500px, 100%);
+}
+
+.auth-login-shell__features span {
+  border: 1px solid #dbe3ee;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 10px 12px;
+}
+
+.auth-login-shell__panel-btn {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #c62525;
+  font-weight: 800;
+  padding: 11px 22px;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.auth-login-shell__panel-btn:hover {
+  transform: translateY(-1px);
+  border-color: #c62525;
+}
+
+.auth-login-shell.is-signup .auth-login-shell__right {
+  background: linear-gradient(165deg, #f8fbff 0%, #eef4ff 55%, #e5efff 100%);
+}
+
+@keyframes auth-enter-left {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes auth-enter-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 960px) {
+  .auth-login-shell {
+    grid-template-columns: 1fr;
   }
 
-  .auth-card__footer {
-    flex-direction: column;
-    align-items: flex-start;
+  .auth-login-shell__left {
+    padding: 32px 22px;
+  }
+
+  .auth-login-shell__right {
+    border-left: none;
+    border-top: 1px solid #e1e7ef;
+  }
+
+  .auth-login-shell__panel {
+    padding: 28px 22px;
   }
 }

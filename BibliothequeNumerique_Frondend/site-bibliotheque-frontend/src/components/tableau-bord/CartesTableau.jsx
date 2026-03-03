@@ -1,29 +1,38 @@
-import '../../styles/components/tableau-bord/CartesTableau.css'
+﻿import '../../styles/components/tableau-bord/CartesTableau.css'
 
 export const CartesTableau = ({ demandes, notifications }) => {
   const enAttente = demandes.filter((item) => item.statut === 'En attente').length
+  const derniereDemande = demandes[0]
+  const cartes = [
+    {
+      titre: 'Demandes en cours',
+      valeur: enAttente,
+      description: 'Emprunts ou reservations',
+      variante: 'pending'
+    },
+    {
+      titre: 'Notifications',
+      valeur: notifications.length,
+      description: 'Mises a jour recentes',
+      variante: 'notif'
+    },
+    {
+      titre: 'Code actif',
+      valeur: derniereDemande?.code || '—',
+      description: 'Presentez ce code en bibliotheque',
+      variante: 'code'
+    }
+  ]
 
   return (
     <div className="dashboard__cards">
-      <div className="dashboard-card reveal">
-        <h4>Demandes en cours</h4>
-        <strong>{enAttente}</strong>
-        <span>Emprunts ou reservations</span>
-      </div>
-      <div className="dashboard-card reveal">
-        <h4>Notifications</h4>
-        <strong>{notifications.length}</strong>
-        <span>Mises a jour recentes</span>
-      </div>
-      <div className="dashboard-card reveal">
-        <h4>Code actif</h4>
-        <strong>{demandes[0]?.code || '�'}</strong>
-        <span>Presentez le code en bibliotheque</span>
-      </div>
+      {cartes.map((carte) => (
+        <article key={carte.titre} className={`dashboard-card dashboard-card--${carte.variante} reveal`}>
+          <h4>{carte.titre}</h4>
+          <strong>{carte.valeur}</strong>
+          <span>{carte.description}</span>
+        </article>
+      ))}
     </div>
   )
 }
-
-
-
-

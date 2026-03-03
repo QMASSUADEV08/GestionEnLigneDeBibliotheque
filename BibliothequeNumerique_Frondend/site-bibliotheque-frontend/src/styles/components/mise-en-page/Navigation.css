@@ -85,6 +85,79 @@ body.nav-visible .nav {
   gap: 12px;
 }
 
+.nav__profile-menu {
+  position: relative;
+}
+
+.nav__profile-btn {
+  min-width: 74px;
+  padding: 8px 10px;
+  gap: 8px;
+}
+
+.nav__profile-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 240px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 31, 59, 0.14);
+  box-shadow: 0 14px 28px rgba(15, 31, 59, 0.12);
+  display: grid;
+  z-index: 50;
+}
+
+.nav__person-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid var(--brand-navy);
+  position: relative;
+  display: inline-block;
+}
+
+.nav__person-icon::before {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--brand-navy);
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.nav__person-icon::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 7px;
+  border-radius: 8px 8px 4px 4px;
+  border: 2px solid var(--brand-navy);
+  border-bottom: none;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.nav__profile-dropdown a,
+.nav__profile-dropdown button {
+  border: none;
+  background: transparent;
+  text-align: left;
+  width: 100%;
+  padding: 11px 12px;
+  color: var(--brand-navy);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.nav__profile-dropdown a:hover,
+.nav__profile-dropdown button:hover {
+  background: var(--accent-soft);
+}
+
 .nav__toggle {
   display: none;
   width: 42px;
@@ -104,11 +177,6 @@ body.nav-visible .nav {
   background: var(--brand-navy);
   display: block;
   border-radius: 999px;
-}
-
-.nav__user {
-  font-weight: 600;
-  color: var(--brand-navy);
 }
 
 @media (max-width: 1100px) {
@@ -158,6 +226,20 @@ body.nav-visible .nav {
 
   .nav__actions {
     gap: 10px;
+  }
+
+  .nav__profile-menu {
+    width: 100%;
+  }
+
+  .nav__profile-btn {
+    width: 100%;
+  }
+
+  .nav__profile-dropdown {
+    position: static;
+    width: 100%;
+    margin-top: 8px;
   }
 
   .nav__link {

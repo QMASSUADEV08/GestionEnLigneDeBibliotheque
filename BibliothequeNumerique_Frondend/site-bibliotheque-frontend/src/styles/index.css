@@ -55,6 +55,11 @@ img {
   padding-top: 0;
 }
 
+.app--auth::before,
+.app--auth::after {
+  display: none;
+}
+
 .app::before,
 .app::after {
   content: '';

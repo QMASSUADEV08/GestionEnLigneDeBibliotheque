@@ -1,25 +1,50 @@
 ﻿.dashboard__cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 14px;
+  margin-bottom: 18px;
 }
 
 .dashboard-card {
-  background: var(--surface-2);
-  border-radius: 18px;
+  background: #ffffff;
   padding: 18px;
-  box-shadow: var(--shadow);
-  border: 1px solid rgba(225, 216, 207, 0.6);
+  border: 1px solid rgba(15, 31, 59, 0.12);
+  box-shadow: 0 10px 24px rgba(15, 31, 59, 0.08);
+  display: grid;
+  gap: 6px;
+}
+
+.dashboard-card h4 {
+  color: #4f5f78;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .dashboard-card strong {
   display: block;
-  font-size: 24px;
-  margin: 8px 0;
+  font-size: clamp(25px, 3vw, 34px);
+  color: #0f1f3b;
 }
 
-@media (max-width: 720px) {
+.dashboard-card span {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.dashboard-card--pending {
+  border-top: 4px solid #c62525;
+}
+
+.dashboard-card--notif {
+  border-top: 4px solid #2563eb;
+}
+
+.dashboard-card--code {
+  border-top: 4px solid #0f1f3b;
+}
+
+@media (max-width: 900px) {
   .dashboard__cards {
     grid-template-columns: 1fr;
   }

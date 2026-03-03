@@ -1,5 +1,5 @@
 import '../styles/pages/Authentification.css'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { CarteAuth } from '../components/authentification/CarteAuth'
 import { utiliserAuth } from '../context/ContexteAuth'
 import { utiliserRouteur } from '../routeur'
@@ -7,46 +7,32 @@ import { utiliserRouteur } from '../routeur'
 export const Authentification = ({ mode }) => {
   const { utilisateur, connexion, inscription } = utiliserAuth()
   const { naviguer } = utiliserRouteur()
-
-  useEffect(() => {
-    if (utilisateur) naviguer('/tableau-de-bord')
-  }, [utilisateur, naviguer])
-
-  const estInscription = mode === 'signup'
+  const [modeActif, setModeActif] = useState(mode === 'signup' ? 'signup' : 'login')
 
   const gererEnvoi = (donnees) => {
-    if (estInscription) {
+    if (modeActif === 'signup') {
       inscription(donnees)
     } else {
       connexion(donnees)
     }
-    naviguer('/tableau-de-bord')
+    naviguer('/')
   }
 
+  useEffect(() => {
+    if (utilisateur) naviguer('/')
+  }, [utilisateur, naviguer])
+
+  useEffect(() => {
+    setModeActif(mode === 'signup' ? 'signup' : 'login')
+  }, [mode])
+
   return (
-    <main className="auth">
-      <div className="auth__panel">
-        <h1>{estInscription ? 'Creer un compte' : 'Connexion'}</h1>
-        <p>
-          {estInscription
-            ? 'Accedez aux demandes demprunt et aux reservations en quelques minutes.'
-            : 'Connectez-vous pour acceder a votre tableau de bord.'}
-        </p>
-      </div>
+    <main className="auth auth--single">
       <CarteAuth
-        titre={estInscription ? 'Creer un compte' : 'Se connecter'}
-        sousTitre={
-          estInscription
-            ? 'Vos informations seront verifiees par la bibliotheque.'
-            : 'Bienvenue a la bibliotheque UIYA.'
-        }
+        className="auth-card--fullpage"
+        mode={modeActif}
+        onSwitchMode={setModeActif}
         onSubmit={gererEnvoi}
-        labelBouton={estInscription ? 'Activer mon compte' : 'Acceder au tableau de bord'}
-        textePied={estInscription ? 'Deja un compte ?' : 'Pas encore de compte ?'}
-        lienPied={{
-          to: estInscription ? '/connexion' : '/inscription',
-          label: estInscription ? 'Se connecter' : 'Creer un compte'
-        }}
       />
     </main>
   )

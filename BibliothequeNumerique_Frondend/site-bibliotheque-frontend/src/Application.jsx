@@ -1,5 +1,5 @@
 ﻿import { useEffect } from 'react'
-import { FournisseurRouteur, VueRouteur } from './routeur'
+import { FournisseurRouteur, VueRouteur, utiliserRouteur } from './routeur'
 import { FournisseurAuth } from './context/ContexteAuth'
 import { Navigation } from './components/mise-en-page/Navigation'
 import { PiedDePage } from './components/mise-en-page/PiedDePage'
@@ -8,6 +8,7 @@ import { Livres } from './pages/Livres'
 import { DetailLivre } from './pages/DetailLivre'
 import { Authentification } from './pages/Authentification'
 import { TableauDeBord } from './pages/TableauDeBord'
+import { Paramettre } from './pages/Paramettre'
 import { Introuvable } from './pages/Introuvable'
 
 const routes = [
@@ -17,6 +18,7 @@ const routes = [
   { path: '/connexion', element: () => <Authentification mode="login" /> },
   { path: '/inscription', element: () => <Authentification mode="signup" /> },
   { path: '/tableau-de-bord', element: () => <TableauDeBord /> },
+  { path: '/paramettre', element: () => <Paramettre /> },
   { path: '*', element: () => <Introuvable /> }
 ]
 
@@ -106,14 +108,31 @@ function Application() {
   utiliserApparition()
   utiliserNavigationFlottante()
 
+  const CadrePage = () => {
+    const { chemin } = utiliserRouteur()
+    const estAuthPage = chemin === '/connexion' || chemin === '/inscription'
+
+    if (estAuthPage) {
+      return (
+        <div className="app app--auth">
+          <VueRouteur />
+        </div>
+      )
+    }
+
+    return (
+      <div className="app">
+        <Navigation />
+        <VueRouteur />
+        <PiedDePage />
+      </div>
+    )
+  }
+
   return (
     <FournisseurAuth>
       <FournisseurRouteur routes={routes}>
-        <div className="app">
-          <Navigation />
-          <VueRouteur />
-          <PiedDePage />
-        </div>
+        <CadrePage />
       </FournisseurRouteur>
     </FournisseurAuth>
   )
