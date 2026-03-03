@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   font-family: 'Optima', 'Segoe UI', 'Trebuchet MS', sans-serif;
   color: #0f172a;
   background-color: #f7f6f3;
@@ -52,8 +52,7 @@ img {
 .app {
   position: relative;
   overflow: hidden;
-  padding-top: var(--hauteur-nav);
-  min-height: 100vh;
+  padding-top: 0;
 }
 
 .app::before,
@@ -227,3 +226,4 @@ img {
     grid-template-columns: 1fr;
   }
 }
+

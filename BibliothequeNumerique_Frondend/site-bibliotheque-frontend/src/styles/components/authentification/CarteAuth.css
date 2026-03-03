@@ -1,34 +1,81 @@
 ﻿.auth-card {
-  background: var(--surface-2);
-  border-radius: var(--radius);
-  padding: 32px;
-  box-shadow: var(--shadow);
+  background: #ffffff;
+  padding: 28px;
+  box-shadow: 0 20px 36px rgba(15, 31, 59, 0.14);
   display: grid;
-  gap: 20px;
-  border: 1px solid rgba(225, 216, 207, 0.6);
+  gap: 18px;
+  border: 1px solid rgba(15, 31, 59, 0.14);
+  align-content: start;
+}
+
+.auth-card h2 {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  color: var(--brand-navy);
+  margin-bottom: 4px;
+}
+
+.auth-card > div p {
+  color: #5c6a7f;
+  line-height: 1.5;
 }
 
 .auth-card form {
   display: grid;
-  gap: 16px;
+  gap: 14px;
 }
 
 .auth-card label {
   display: grid;
   gap: 6px;
-  font-size: 13px;
-  color: var(--muted);
+  font-size: 12px;
+  color: #5f6d82;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
 }
 
 .auth-card input {
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
+  padding: 11px 12px;
+  border-radius: 0;
+  border: 1px solid rgba(15, 31, 59, 0.2);
+  background: #fbfcfe;
+  color: var(--brand-slate);
+}
+
+.auth-card input:focus {
+  outline: none;
+  border-color: rgba(139, 31, 47, 0.45);
+  box-shadow: 0 0 0 3px rgba(139, 31, 47, 0.1);
+}
+
+.auth-card .btn {
+  width: 100%;
+  margin-top: 2px;
 }
 
 .auth-card__footer {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
   color: var(--muted);
+  border-top: 1px solid rgba(15, 31, 59, 0.1);
+  padding-top: 12px;
+}
+
+.auth-card__footer a {
+  color: var(--brand-burgundy);
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .auth-card {
+    padding: 20px;
+  }
+
+  .auth-card__footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
