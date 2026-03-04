@@ -8,14 +8,24 @@ export const Authentification = ({ mode }) => {
   const { utilisateur, connexion, inscription } = utiliserAuth()
   const { naviguer } = utiliserRouteur()
   const [modeActif, setModeActif] = useState(mode === 'signup' ? 'signup' : 'login')
+  const [erreur, setErreur] = useState('')
+  const [enCours, setEnCours] = useState(false)
 
-  const gererEnvoi = (donnees) => {
-    if (modeActif === 'signup') {
-      inscription(donnees)
-    } else {
-      connexion(donnees)
+  const gererEnvoi = async (donnees) => {
+    setErreur('')
+    setEnCours(true)
+    try {
+      if (modeActif === 'signup') {
+        await inscription(donnees)
+      } else {
+        await connexion(donnees)
+      }
+      naviguer('/')
+    } catch (error) {
+      setErreur(error?.message || 'Connexion impossible')
+    } finally {
+      setEnCours(false)
     }
-    naviguer('/')
   }
 
   useEffect(() => {
@@ -33,6 +43,8 @@ export const Authentification = ({ mode }) => {
         mode={modeActif}
         onSwitchMode={setModeActif}
         onSubmit={gererEnvoi}
+        erreur={erreur}
+        enCours={enCours}
       />
     </main>
   )

@@ -36,66 +36,41 @@ class AdminController {
 
   public static function seedPendingEmprunts(): void {
     AuthMiddleware::requireAdmin();
-    $items = [
-      [
-        'nom' => 'Jean Dupont',
-        'email' => 'jean@email.com',
-        'livre_titre' => 'Clean Code',
-        'livre_auteur' => 'Robert C. Martin',
-        'categorie' => 'Informatique',
-        'mode_retrait' => 'sur_place',
-        'code_retrait' => 'EMP-2026-AB12CD'
-      ],
-      [
-        'nom' => 'Aminata Traoré',
-        'email' => 'aminata@email.com',
-        'livre_titre' => 'Atomic Habits',
-        'livre_auteur' => 'James Clear',
-        'categorie' => 'Développement personnel',
-        'mode_retrait' => 'livraison',
-        'adresse_livraison' => 'Cocody Angré, Rue 124',
-        'telephone_livraison' => '+2250102030405',
-        'fenetre_livraison' => '14h-18h',
-        'code_retrait' => 'EMP-2026-EF34GH'
-      ],
-      [
-        'nom' => 'Clara Mendes',
-        'email' => 'clara@email.com',
-        'livre_titre' => 'Sapiens',
-        'livre_auteur' => 'Yuval Noah Harari',
-        'categorie' => 'Histoire',
-        'mode_retrait' => 'sur_place',
-        'code_retrait' => 'EMP-2026-IJ56KL'
-      ],
-      [
-        'nom' => "David N'goran",
-        'email' => 'david@email.com',
-        'livre_titre' => 'The Pragmatic Programmer',
-        'livre_auteur' => 'Andrew Hunt',
-        'categorie' => 'Informatique',
-        'mode_retrait' => 'livraison',
-        'adresse_livraison' => 'Marcory Zone 4, Bd VGE',
-        'telephone_livraison' => '+2250708091011',
-        'fenetre_livraison' => '09h-12h',
-        'code_retrait' => 'EMP-2026-MN78PQ'
-      ]
-    ];
+    $seedEnabled = in_array(
+      strtolower((string)(getenv('BN_ENABLE_DEMO_SEED') ?: 'false')),
+      ['1', 'true', 'yes', 'on'],
+      true
+    );
+    if (!$seedEnabled) {
+      Response::json([
+        'ok' => false,
+        'error' => 'Route desactivee en production (BN_ENABLE_DEMO_SEED=false).'
+      ], 403);
+    }
+
+    $items = self::loadDemoPendingEmprunts();
+    if (!$items) {
+      Response::json([
+        'ok' => false,
+        'error' => 'Aucune donnee de demo trouvee. Fichier attendu: storage/demo_pending_emprunts.json'
+      ], 404);
+    }
 
     $created = 0;
     $skipped = 0;
     foreach ($items as $item) {
-      if (EmpruntModel::findByCode($item['code_retrait'])) {
+      if (EmpruntModel::findByCode((string)$item['code_retrait'])) {
         $skipped += 1;
         continue;
       }
-      $userId = self::ensureUser($item['nom'], $item['email']);
-      $livreId = self::ensureLivre($item['livre_titre'], $item['livre_auteur'], $item['categorie']);
+      $userId = self::ensureUser((string)$item['nom'], (string)$item['email']);
+      $livreId = self::ensureLivre((string)$item['livre_titre'], (string)$item['livre_auteur'], (string)$item['categorie']);
       EmpruntModel::create([
         'user_id' => $userId,
         'livre_id' => $livreId,
         'exemplaire_id' => null,
-        'code_retrait' => $item['code_retrait'],
-        'mode_retrait' => $item['mode_retrait'],
+        'code_retrait' => (string)$item['code_retrait'],
+        'mode_retrait' => (string)$item['mode_retrait'],
         'adresse_livraison' => $item['adresse_livraison'] ?? null,
         'telephone_livraison' => $item['telephone_livraison'] ?? null,
         'fenetre_livraison' => $item['fenetre_livraison'] ?? null,
@@ -103,7 +78,7 @@ class AdminController {
         'date_validation' => null,
         'date_emprunt' => null,
         'retour_prevu' => null,
-        'statut' => $item['mode_retrait'] === 'livraison' ? 'en_attente_livraison' : 'en_attente',
+        'statut' => ((string)$item['mode_retrait']) === 'livraison' ? 'en_attente_livraison' : 'en_attente',
         'retard_jours' => 0
       ]);
       $created += 1;
@@ -197,4 +172,22 @@ class AdminController {
     return $livreId;
   }
 
+  private static function loadDemoPendingEmprunts(): array {
+    $path = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'demo_pending_emprunts.json';
+    if (!is_file($path)) return [];
+    $raw = file_get_contents($path);
+    if ($raw === false || trim($raw) === '') return [];
+    $decoded = json_decode($raw, true);
+    if (!is_array($decoded)) return [];
+    return array_values(array_filter($decoded, function ($item) {
+      return is_array($item)
+        && !empty($item['nom'])
+        && !empty($item['email'])
+        && !empty($item['livre_titre'])
+        && !empty($item['livre_auteur'])
+        && !empty($item['categorie'])
+        && !empty($item['mode_retrait'])
+        && !empty($item['code_retrait']);
+    }));
+  }
 }

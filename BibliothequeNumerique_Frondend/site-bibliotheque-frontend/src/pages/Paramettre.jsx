@@ -1,28 +1,45 @@
 ﻿import '../styles/pages/Paramettre.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { utiliserAuth } from '../context/ContexteAuth'
+import { utiliserDemoMode } from '../context/ContexteDemo'
 import { utiliserRouteur } from '../routeur'
 
 export const Paramettre = () => {
-  const { utilisateur, mettreAJourUtilisateur } = utiliserAuth()
+  const { utilisateur, mettreAJourUtilisateur, chargement } = utiliserAuth()
+  const { demoMode, basculerDemoMode } = utiliserDemoMode()
   const { naviguer } = utiliserRouteur()
   const [sectionActive, setSectionActive] = useState('profil')
-  const [nom, setNom] = useState('')
-  const [email, setEmail] = useState('')
-  const [telephone, setTelephone] = useState('')
-  const [photo, setPhoto] = useState('')
+  const [nom, setNom] = useState()
+  const [email, setEmail] = useState()
+  const [telephone, setTelephone] = useState()
+  const [photo, setPhoto] = useState()
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    if (!utilisateur) {
+    if (!chargement && !utilisateur) {
       naviguer('/connexion')
-      return
     }
-    setNom(utilisateur.name || '')
-    setEmail(utilisateur.email || '')
-    setTelephone(utilisateur.telephone || '')
-    setPhoto(utilisateur.photo || '')
-  }, [utilisateur, naviguer])
+  }, [chargement, utilisateur, naviguer])
+
+  const valeursForm = useMemo(() => {
+    if (!utilisateur) {
+      return { nom: '', email: '', telephone: '', photo: '' }
+    }
+    return {
+      nom: nom ?? utilisateur.name ?? '',
+      email: email ?? utilisateur.email ?? '',
+      telephone: telephone ?? utilisateur.telephone ?? '',
+      photo: photo ?? utilisateur.photo ?? ''
+    }
+  }, [utilisateur, nom, email, telephone, photo])
+
+  if (chargement) {
+    return (
+      <main className="section">
+        <h2>Chargement des paramettres...</h2>
+      </main>
+    )
+  }
 
   if (!utilisateur) return null
 
@@ -36,15 +53,20 @@ export const Paramettre = () => {
     lecteur.readAsDataURL(fichier)
   }
 
-  const sauvegarder = () => {
-    mettreAJourUtilisateur({
-      name: nom,
-      email,
-      telephone,
-      photo
-    })
-    setMessage('Informations mises a jour avec succes.')
-    setTimeout(() => setMessage(''), 2400)
+  const sauvegarder = async () => {
+    try {
+      await mettreAJourUtilisateur({
+        name: valeursForm.nom,
+        email: valeursForm.email,
+        telephone: valeursForm.telephone,
+        photo: valeursForm.photo
+      })
+      setMessage('Informations mises a jour avec succes.')
+      setTimeout(() => setMessage(''), 2400)
+    } catch (error) {
+      setMessage(error?.message || 'Mise a jour impossible.')
+      setTimeout(() => setMessage(''), 2800)
+    }
   }
 
   return (
@@ -80,14 +102,25 @@ export const Paramettre = () => {
 
         {message ? <p className="settings-message">{message}</p> : null}
 
+        <section className="dashboard__panel settings-demo reveal">
+          <h3>Mode demo</h3>
+          <p>
+            Activez ce mode pour charger beaucoup de donnees fictives (catalogue, emprunts,
+            reservations, notifications), comme la partie admin.
+          </p>
+          <button type="button" className="btn btn--ghost" onClick={basculerDemoMode}>
+            {demoMode ? 'Desactiver le mode demo' : 'Activer le mode demo'}
+          </button>
+        </section>
+
         <div className="settings-grid">
           <section className="dashboard__panel settings-card reveal">
             <h3>Profil</h3>
             <div className="settings-photo">
-              {photo ? (
-                <img src={photo} alt="Photo utilisateur" />
+              {valeursForm.photo ? (
+                <img src={valeursForm.photo} alt="Photo utilisateur" />
               ) : (
-                <span>{(nom || 'U').slice(0, 1).toUpperCase()}</span>
+                <span>{(valeursForm.nom || 'U').slice(0, 1).toUpperCase()}</span>
               )}
               <label className="settings-upload">
                 Ajouter une photo
@@ -96,15 +129,19 @@ export const Paramettre = () => {
             </div>
             <div className="settings-field">
               <label>Nom</label>
-              <input type="text" value={nom} onChange={(e) => setNom(e.target.value)} />
+              <input type="text" value={valeursForm.nom} onChange={(e) => setNom(e.target.value)} />
             </div>
             <div className="settings-field">
               <label>Email</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input type="email" value={valeursForm.email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="settings-field">
               <label>Telephone</label>
-              <input type="text" value={telephone} onChange={(e) => setTelephone(e.target.value)} />
+              <input
+                type="text"
+                value={valeursForm.telephone}
+                onChange={(e) => setTelephone(e.target.value)}
+              />
             </div>
           </section>
 

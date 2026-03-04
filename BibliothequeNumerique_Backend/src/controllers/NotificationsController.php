@@ -3,7 +3,7 @@ class NotificationsController {
   private static function defaultTemplates(): array {
     return [
       'rappelAvantRetourJ3Sujet' => 'Rappel retour J-3',
-      'rappelAvantRetourJ3Message' => 'Bonjour {nom}, votre retour du livre "{titre}" est prevu dans 3 jours ({retour_prevu}).',
+      'rappelAvantRetourJ3Message' => 'Bonjour {nom}, votre retour du livre "{titre}" est prevu dans 3 jours ({retour_prevu}). Vous pouvez encore demander un prolongement avant la date limite.',
       'rappelAvantRetourSujet' => 'Rappel retour',
       'rappelAvantRetourMessage' => 'Bonjour {nom}, votre retour du livre "{titre}" est prevu demain ({retour_prevu}).',
       'rappelJourRetourSujet' => 'Rappel retour aujourd\'hui',
@@ -98,8 +98,8 @@ class NotificationsController {
        FROM emprunts e
        LEFT JOIN users u ON u.id = e.user_id
        LEFT JOIN livres l ON l.id = e.livre_id
-       WHERE e.statut = ? AND e.retour_prevu IS NOT NULL',
-      ['actif']
+       WHERE e.statut IN (?, ?) AND e.retour_prevu IS NOT NULL',
+      ['actif', 'prolonge']
     );
 
     $created = 0;

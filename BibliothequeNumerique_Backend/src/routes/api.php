@@ -25,6 +25,7 @@ $router->delete('/api/utilisateurs/{id}', [UtilisateursController::class, 'delet
 $router->get('/api/emprunts', [EmpruntsController::class, 'index']);
 $router->post('/api/emprunts', [EmpruntsController::class, 'create']);
 $router->post('/api/emprunts/valider', [EmpruntsController::class, 'validateCode']);
+$router->post('/api/emprunts/preview-pdf', [EmpruntsController::class, 'previewSortiePdf']);
 $router->put('/api/emprunts/{id}/statut', [EmpruntsController::class, 'updateStatus']);
 
 $router->get('/api/reservations', [ReservationsController::class, 'index']);
@@ -55,9 +56,13 @@ $router->put('/api/settings', [SettingsController::class, 'update']);
 $router->get('/api/public/livres', [SiteController::class, 'publicLivres']);
 $router->get('/api/site/emprunts', [SiteController::class, 'myEmprunts']);
 $router->post('/api/site/emprunts', [SiteController::class, 'createMyEmprunt']);
+$router->put('/api/site/emprunts/{id}/statut', [SiteController::class, 'updateMyEmpruntStatus']);
 $router->get('/api/site/reservations', [SiteController::class, 'myReservations']);
 $router->post('/api/site/reservations', [SiteController::class, 'createMyReservation']);
 $router->put('/api/site/reservations/{id}/statut', [SiteController::class, 'updateMyReservationStatus']);
 $router->get('/api/site/notifications', [SiteController::class, 'myNotifications']);
+$router->get('/api/site/notifications/unread-count', [SiteController::class, 'myNotificationsUnreadCount']);
+$router->post('/api/site/notifications/read-all', [SiteController::class, 'markAllMyNotificationsRead']);
+$router->post('/api/site/notifications/{id}/read', [SiteController::class, 'markMyNotificationRead']);
 
 return $router;

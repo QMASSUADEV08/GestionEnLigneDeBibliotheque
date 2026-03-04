@@ -471,7 +471,7 @@ export default function Utilisateurs() {
             <span>Nouvel utilisateur</span>
           </button>
           <div className="u-export">
-            <button type="button" className="u-btn u-btn-secondaire">
+            <button type="button" className="u-btn u-btn-secondaire" onClick={exporterExcel} title="Exporter en CSV">
               <i className="bi bi-download" />
               <span>Exporter</span>
             </button>

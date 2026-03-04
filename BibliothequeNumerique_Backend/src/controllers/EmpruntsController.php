@@ -5,6 +5,7 @@ class EmpruntsController {
     'en_attente_livraison',
     'en_livraison',
     'actif',
+    'demande_prolongation',
     'retard',
     'prolonge',
     'retourne',
@@ -16,9 +17,10 @@ class EmpruntsController {
       'en_attente' => ['annule'],
       'en_attente_livraison' => ['en_livraison', 'annule'],
       'en_livraison' => ['actif', 'retard', 'prolonge', 'annule'],
-      'actif' => ['retard', 'prolonge', 'retourne'],
-      'retard' => ['prolonge', 'retourne'],
-      'prolonge' => ['retard', 'retourne'],
+      'actif' => ['demande_prolongation', 'retard', 'prolonge', 'retourne'],
+      'demande_prolongation' => ['actif', 'prolonge', 'retard', 'retourne'],
+      'retard' => ['demande_prolongation', 'prolonge', 'retourne'],
+      'prolonge' => ['demande_prolongation', 'retard', 'retourne'],
       'retourne' => [],
       'annule' => []
     ];
@@ -136,8 +138,6 @@ class EmpruntsController {
     $pdf->setFillColor(70, 76, 95);
     $pdf->text(220, $sigY, "Signature du Bibliothecaire:", 12, false);
     $pdf->line(220, $sigY + 30, 415, $sigY + 30);
-    $pdf->text(232, $sigY + 24, "Thierry Kouassi", 15, false);
-    $pdf->text(208, $sigY + 58, "Responsable de la Bibliotheque", 12, false);
 
     // Footer
     $pdf->setFillColor(104, 109, 126);
@@ -160,6 +160,39 @@ class EmpruntsController {
     $m = (int)date('n', $ts);
     $y = (int)date('Y', $ts);
     return $d . ' ' . ($months[$m] ?? '') . ' ' . $y;
+  }
+
+  private static function computeRetardDays(?string $retourPrevu, ?string $referenceDate = null): int {
+    $retour = trim((string)($retourPrevu ?? ''));
+    if ($retour === '') return 0;
+    $tsRetour = strtotime($retour);
+    if ($tsRetour === false) return 0;
+    $ref = trim((string)($referenceDate ?? ''));
+    $tsReference = $ref !== '' ? strtotime($ref) : false;
+    if ($tsReference === false) $tsReference = strtotime(date('Y-m-d'));
+    $diff = (int)floor(($tsReference - $tsRetour) / 86400);
+    return max(0, $diff);
+  }
+
+  private static function sendRetardReminder(array $emprunt, ?string $dateRelance = null): void {
+    $userId = (int)($emprunt['user_id'] ?? 0);
+    if ($userId <= 0) return;
+    $livre = LivreModel::findById((int)($emprunt['livre_id'] ?? 0));
+    $user = UserModel::findById($userId);
+    $retourPrevu = (string)($emprunt['retour_prevu'] ?? date('Y-m-d'));
+    $joursRetard = self::computeRetardDays($retourPrevu, $dateRelance);
+    Database::execute('UPDATE emprunts SET retard_jours = ? WHERE id = ?', [$joursRetard, (int)$emprunt['id']]);
+
+    $tplRetard = NotificationModel::compose('rappelRetardJ1Sujet', 'rappelRetardJ1Message', [
+      'nom' => (string)(($user ?? [])['nom'] ?? 'Lecteur'),
+      'titre' => (string)(($livre ?? [])['titre'] ?? 'cet ouvrage'),
+      'jours_retard' => (string)$joursRetard,
+      'retour_prevu' => self::formatDateLongFr($retourPrevu)
+    ]);
+    $created = NotificationModel::notifyUser($userId, 'rappel_retard_j1', $tplRetard['subject'], $tplRetard['message']);
+    if (!($created['site'] ?? null)) {
+      NotificationModel::create($userId, 'rappel_retard_j1', $tplRetard['subject'], $tplRetard['message'], 'site', 'envoye');
+    }
   }
 
   public static function index(): void {
@@ -202,8 +235,13 @@ class EmpruntsController {
     if (!$livre) Response::json(['error' => 'Livre introuvable'], 404);
     if (in_array($statut, ['en_attente', 'en_attente_livraison'], true)) {
       $stockDisponible = (int)($livre['stock_disponible'] ?? 0);
-      $hasExemplaireDisponible = ExemplaireModel::getAvailableByLivreId((int)$livreId) ? true : false;
-      if ($stockDisponible <= 0 || !$hasExemplaireDisponible) {
+      $disponiblesExemplaires = ExemplaireModel::countDisponibleByLivreId((int)$livreId);
+      if ($stockDisponible > $disponiblesExemplaires) {
+        ExemplaireModel::createAdditionalForLivre((int)$livreId, $stockDisponible - $disponiblesExemplaires);
+        $disponiblesExemplaires = ExemplaireModel::countDisponibleByLivreId((int)$livreId);
+      }
+      $stockEffectif = max($stockDisponible, $disponiblesExemplaires);
+      if ($stockEffectif <= 0) {
         Response::json(['error' => "Livre en rupture de stock. Veuillez faire une reservation."], 409);
       }
     }
@@ -250,9 +288,13 @@ class EmpruntsController {
         ExemplaireModel::updateStatut((int)$input['exemplaire_id'], 'emprunte', 'emprunt');
         LivreModel::updateStockDisponible((int)$livreId, (int)$livre['stock_disponible'] - 1);
       }
-      $message = "Votre demande d'emprunt est enregistree. Code de retrait : " . $input['code_retrait'] . ".";
+      $tpl = NotificationModel::compose('empruntDemandeSujet', 'empruntDemandeMessage', [
+        'code_retrait' => $input['code_retrait'],
+        'titre' => (string)($livre['titre'] ?? '')
+      ]);
+      $message = $tpl['message'] !== '' ? $tpl['message'] : ("Votre demande d'emprunt est enregistree. Code de retrait : " . $input['code_retrait'] . ".");
       if ($modeRetrait === 'livraison') $message .= " Mode de retrait : livraison.";
-      NotificationModel::create((int)$userId, 'emprunt_demande', 'Demande d emprunt', $message);
+      NotificationModel::notifyUser((int)$userId, 'emprunt_demande', $tpl['subject'] !== '' ? $tpl['subject'] : 'Demande d emprunt', $message);
       $pdo->commit();
       Response::json(['id' => $id, 'code_retrait' => $input['code_retrait']], 201);
     } catch (Throwable $e) {
@@ -292,7 +334,13 @@ class EmpruntsController {
       EmpruntModel::updateValidation((int)$emprunt['id'], $dateEmprunt, $retourPrevu);
       ExemplaireModel::updateStatut((int)$exemplaire['id'], 'emprunte', 'validation');
       LivreModel::updateStockDisponible((int)$livre['id'], (int)$livre['stock_disponible'] - 1);
-      NotificationModel::create((int)$emprunt['user_id'], 'emprunt_valide', 'Emprunt valide', 'Votre emprunt a ete valide.');
+      $tplValide = NotificationModel::compose('empruntValideSujet', 'empruntValideMessage', [
+        'code_retrait' => (string)($emprunt['code_retrait'] ?? ''),
+        'retour_prevu' => self::formatDateLongFr($retourPrevu),
+        'date_emprunt' => self::formatDateLongFr($dateEmprunt),
+        'titre' => (string)($livre['titre'] ?? '')
+      ]);
+      NotificationModel::notifyUser((int)$emprunt['user_id'], 'emprunt_valide', $tplValide['subject'], $tplValide['message']);
 
       $user = UserModel::findById((int)$emprunt['user_id']);
       if ($user && !empty($user['email'])) {
@@ -327,6 +375,36 @@ class EmpruntsController {
     }
   }
 
+  public static function previewSortiePdf(): void {
+    AuthMiddleware::requireAdmin();
+    $input = json_decode(file_get_contents('php://input'), true) ?? [];
+    $empruntId = (int)($input['emprunt_id'] ?? 0);
+    if ($empruntId <= 0) {
+      Response::json(['error' => 'emprunt_id requis'], 422);
+    }
+
+    $emprunt = EmpruntModel::findById($empruntId);
+    if (!$emprunt) Response::json(['error' => 'Emprunt introuvable'], 404);
+
+    $livre = LivreModel::findById((int)$emprunt['livre_id']);
+    if (!$livre) Response::json(['error' => 'Livre introuvable'], 404);
+    $user = UserModel::findById((int)$emprunt['user_id']);
+    if (!$user) Response::json(['error' => 'Utilisateur introuvable'], 404);
+
+    $settings = SettingsModel::getAll();
+    $duree = self::getLoanDurationDays($livre, $settings);
+    $dateEmprunt = (string)($emprunt['date_emprunt'] ?? date('Y-m-d'));
+    $retourPrevu = (string)($emprunt['retour_prevu'] ?? date('Y-m-d', strtotime($dateEmprunt . ' +' . $duree . ' day')));
+
+    $pdf = self::buildSortieSheetPdf($emprunt, $livre, $user, $dateEmprunt, $retourPrevu);
+    $file = 'fiche_sortie_' . preg_replace('/[^A-Za-z0-9_-]/', '_', (string)($emprunt['code_retrait'] ?? ('EMP_' . $empruntId))) . '.pdf';
+
+    header('Content-Type: application/pdf');
+    header('Content-Disposition: inline; filename="' . $file . '"');
+    echo $pdf;
+    exit;
+  }
+
   public static function updateStatus($params): void {
     AuthMiddleware::requireAdmin();
     $id = (int)$params['id'];
@@ -342,7 +420,17 @@ class EmpruntsController {
     if (!in_array($nouveau, self::ALLOWED_STATUSES, true)) {
       Response::json(['error' => 'Statut invalide'], 422);
     }
+    $forceNotify = (bool)($input['force_notify'] ?? false);
+    $dateRelanceRaw = trim((string)($input['date_relance'] ?? ''));
+    if ($dateRelanceRaw !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateRelanceRaw)) {
+      Response::json(['errors' => ['date_relance' => 'Format invalide (YYYY-MM-DD attendu)']], 422);
+    }
+    $dateRelance = $dateRelanceRaw !== '' ? $dateRelanceRaw : date('Y-m-d');
     if ($ancien === $nouveau) {
+      if ($nouveau === 'retard' && $forceNotify) {
+        self::sendRetardReminder($emprunt, $dateRelance);
+        Response::json(['ok' => true, 'relance_sent' => true]);
+      }
       Response::json(['ok' => true]);
     }
     if (!self::canTransitionStatus($ancien, $nouveau)) {
@@ -392,13 +480,58 @@ class EmpruntsController {
           $delai = (int)($settings['systeme']['reservations']['delaiRetraitHeures'] ?? 48);
           $expiration = date('Y-m-d', strtotime('+' . $delai . ' hour'));
           ReservationModel::markNotified((int)$res['id'], $expiration);
-          NotificationModel::create((int)$res['user_id'], 'reservation_disponible', 'Livre disponible', 'Votre reservation est disponible.');
+          $codeDemande = 'RES-' . str_pad((string)$res['id'], 6, '0', STR_PAD_LEFT);
+          $tplDispo = NotificationModel::compose('reservationDisponibleSujet', 'reservationDisponibleMessage', ['code_demande' => $codeDemande]);
+          NotificationModel::notifyUser((int)$res['user_id'], 'reservation_disponible', $tplDispo['subject'], $tplDispo['message']);
         }
-        NotificationModel::create((int)$emprunt['user_id'], 'retour_confirme', 'Retour confirme', 'Le retour de votre emprunt a ete confirme.');
+        $tplRetour = NotificationModel::compose('retourConfirmeSujet', 'retourConfirmeMessage');
+        NotificationModel::notifyUser((int)$emprunt['user_id'], 'retour_confirme', $tplRetour['subject'], $tplRetour['message']);
+      }
+
+      if ($ancien === 'demande_prolongation' && in_array($nouveau, ['prolonge', 'actif', 'retard'], true)) {
+        $livreNotif = LivreModel::findById((int)$emprunt['livre_id']);
+        $titreLivre = (string)(($livreNotif ?? [])['titre'] ?? 'cet ouvrage');
+        $retourActuel = (string)($emprunt['retour_prevu'] ?? date('Y-m-d'));
+        $retourNotifie = $retourActuel;
+
+        if ($nouveau === 'prolonge') {
+          $settingsPro = SettingsModel::getAll();
+          $dureeProlong = max(1, (int)($settingsPro['systeme']['emprunts']['dureeProlongationJours'] ?? 7));
+          $tsRetour = strtotime($retourActuel);
+          $tsToday = strtotime(date('Y-m-d'));
+          if ($tsRetour === false || $tsRetour < $tsToday) $tsRetour = $tsToday;
+          $retourNotifie = date('Y-m-d', strtotime('+' . $dureeProlong . ' day', $tsRetour));
+          Database::execute('UPDATE emprunts SET retour_prevu = ? WHERE id = ?', [$retourNotifie, $id]);
+
+          $tplProOk = NotificationModel::compose('prolongationAccepteeSujet', 'prolongationAccepteeMessage', [
+            'titre' => $titreLivre,
+            'retour_prevu' => self::formatDateLongFr($retourNotifie)
+          ]);
+          NotificationModel::notifyUser((int)$emprunt['user_id'], 'prolongation_acceptee', $tplProOk['subject'], $tplProOk['message']);
+        } else {
+          $tplProNo = NotificationModel::compose('prolongationRefuseeSujet', 'prolongationRefuseeMessage', [
+            'titre' => $titreLivre,
+            'retour_prevu' => self::formatDateLongFr($retourNotifie)
+          ]);
+          NotificationModel::notifyUser((int)$emprunt['user_id'], 'prolongation_refusee', $tplProNo['subject'], $tplProNo['message']);
+        }
+      }
+
+      if ($nouveau === 'retard' && $ancien !== 'retard') {
+        self::sendRetardReminder($emprunt, $dateRelance);
       }
 
       if ($assignedNow && in_array($nouveau, ['actif', 'prolonge'], true)) {
-        NotificationModel::create((int)$emprunt['user_id'], 'emprunt_valide', 'Emprunt valide', 'Votre emprunt a ete valide.');
+        $livreNotif = LivreModel::findById((int)$emprunt['livre_id']);
+        $dateEmpNotif = (string)($emprunt['date_emprunt'] ?? date('Y-m-d'));
+        $retourNotif = (string)($emprunt['retour_prevu'] ?? date('Y-m-d', strtotime('+14 day')));
+        $tplValide2 = NotificationModel::compose('empruntValideSujet', 'empruntValideMessage', [
+          'code_retrait' => (string)($emprunt['code_retrait'] ?? ''),
+          'retour_prevu' => self::formatDateLongFr($retourNotif),
+          'date_emprunt' => self::formatDateLongFr($dateEmpNotif),
+          'titre' => (string)(($livreNotif ?? [])['titre'] ?? '')
+        ]);
+        NotificationModel::notifyUser((int)$emprunt['user_id'], 'emprunt_valide', $tplValide2['subject'], $tplValide2['message']);
       }
 
       $pdo->commit();

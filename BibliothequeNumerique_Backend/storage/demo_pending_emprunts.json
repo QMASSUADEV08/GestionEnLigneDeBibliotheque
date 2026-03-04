@@ -1,0 +1,44 @@
+[
+  {
+    "nom": "Jean Dupont",
+    "email": "jean@email.com",
+    "livre_titre": "Clean Code",
+    "livre_auteur": "Robert C. Martin",
+    "categorie": "Informatique",
+    "mode_retrait": "sur_place",
+    "code_retrait": "EMP-2026-AB12CD"
+  },
+  {
+    "nom": "Aminata Traore",
+    "email": "aminata@email.com",
+    "livre_titre": "Atomic Habits",
+    "livre_auteur": "James Clear",
+    "categorie": "Developpement personnel",
+    "mode_retrait": "livraison",
+    "adresse_livraison": "Cocody Angre, Rue 124",
+    "telephone_livraison": "+2250102030405",
+    "fenetre_livraison": "14h-18h",
+    "code_retrait": "EMP-2026-EF34GH"
+  },
+  {
+    "nom": "Clara Mendes",
+    "email": "clara@email.com",
+    "livre_titre": "Sapiens",
+    "livre_auteur": "Yuval Noah Harari",
+    "categorie": "Histoire",
+    "mode_retrait": "sur_place",
+    "code_retrait": "EMP-2026-IJ56KL"
+  },
+  {
+    "nom": "David N'Goran",
+    "email": "david@email.com",
+    "livre_titre": "The Pragmatic Programmer",
+    "livre_auteur": "Andrew Hunt",
+    "categorie": "Informatique",
+    "mode_retrait": "livraison",
+    "adresse_livraison": "Marcory Zone 4, Bd VGE",
+    "telephone_livraison": "+2250708091011",
+    "fenetre_livraison": "09h-12h",
+    "code_retrait": "EMP-2026-MN78PQ"
+  }
+]

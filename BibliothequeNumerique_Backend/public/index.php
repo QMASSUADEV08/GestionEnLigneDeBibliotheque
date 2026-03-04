@@ -1,19 +1,35 @@
 <?php
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$allowed = [
-  'http://localhost:5173',
-  'http://localhost:5174'
-];
-if (in_array($origin, $allowed, true)) {
+$appEnv = strtolower((string)(getenv('BN_APP_ENV') ?: 'development'));
+$allowedFromEnv = getenv('BN_ALLOWED_ORIGINS') ?: '';
+$allowed = array_values(array_filter(array_map('trim', explode(',', $allowedFromEnv))));
+if (!$allowed) {
+  if ($appEnv === 'production') {
+    $allowed = [];
+  } else {
+    $allowed = [
+      'http://localhost:5173',
+      'http://localhost:5174'
+    ];
+  }
+}
+
+$originAllowed = $origin && in_array($origin, $allowed, true);
+if ($originAllowed) {
   header('Access-Control-Allow-Origin: ' . $origin);
   header('Vary: Origin');
-} else {
-  header('Access-Control-Allow-Origin: *');
 }
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Max-Age: 86400');
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: no-referrer');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+  if (!$originAllowed) {
+    http_response_code(403);
+    exit;
+  }
   http_response_code(204);
   exit;
 }

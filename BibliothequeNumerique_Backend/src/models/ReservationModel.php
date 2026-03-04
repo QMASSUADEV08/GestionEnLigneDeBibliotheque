@@ -16,12 +16,12 @@ class ReservationModel {
       $u = $r['user_id'] ? [
         'nom' => $r['user_nom'],
         'email' => $r['user_email'],
-        'photo' => $r['user_photo'] ?? "https://i.pravatar.cc/80?img=" . ((int)$r['user_id'] % 70 + 1)
+        'photo' => $r['user_photo'] ?? null
       ] : null;
       $l = $r['livre_id'] ? [
         'titre' => $r['livre_titre'],
         'categorie' => $r['livre_categorie'],
-        'image' => $r['livre_couverture'] ?? "https://picsum.photos/seed/reservation" . $r['livre_id'] . "/60/60"
+        'image' => $r['livre_couverture'] ?? null
       ] : null;
       $out[] = [
         'id' => $r['id'],
@@ -56,12 +56,12 @@ class ReservationModel {
       $u = [
         'nom' => $r['user_nom'],
         'email' => $r['user_email'],
-        'photo' => $r['user_photo'] ?? "https://i.pravatar.cc/80?img=" . ((int)$r['user_id'] % 70 + 1)
+        'photo' => $r['user_photo'] ?? null
       ];
       $l = [
         'titre' => $r['livre_titre'],
         'categorie' => $r['livre_categorie'],
-        'image' => $r['livre_couverture'] ?? "https://picsum.photos/seed/reservation" . $r['livre_id'] . "/60/60"
+        'image' => $r['livre_couverture'] ?? null
       ];
       $out[] = [
         'id' => $r['id'],
@@ -102,6 +102,17 @@ class ReservationModel {
     return Database::fetchOne(
       'SELECT * FROM reservations WHERE livre_id = ? AND statut = ? ORDER BY id ASC LIMIT 1',
       [$livreId, 'active']
+    );
+  }
+
+  public static function findPriorityForBorrowByLivreId(int $livreId): ?array {
+    return Database::fetchOne(
+      "SELECT *
+       FROM reservations
+       WHERE livre_id = ? AND statut IN ('notifiee', 'active')
+       ORDER BY CASE WHEN statut = 'notifiee' THEN 0 ELSE 1 END, id ASC
+       LIMIT 1",
+      [$livreId]
     );
   }
 

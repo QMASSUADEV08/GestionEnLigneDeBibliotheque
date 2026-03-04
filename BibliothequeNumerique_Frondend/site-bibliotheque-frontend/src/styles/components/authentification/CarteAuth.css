@@ -125,6 +125,11 @@
   box-shadow: none;
 }
 
+.auth-login-shell .btn--primary:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
 .auth-login-shell__options {
   display: flex;
   align-items: center;
@@ -158,6 +163,14 @@
   color: #c62525;
   font-weight: 700;
   cursor: pointer;
+}
+
+.auth-login-shell__error {
+  color: #a32020;
+  background: rgba(198, 37, 37, 0.12);
+  border: 1px solid rgba(198, 37, 37, 0.24);
+  padding: 10px 12px;
+  font-size: 13px;
 }
 
 .auth-login-shell__right {

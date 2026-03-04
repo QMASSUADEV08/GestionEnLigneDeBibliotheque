@@ -2,6 +2,20 @@ import '../../styles/components/accueil/Contact.css'
 import { EnteteSection } from '../commun/EnteteSection'
 
 export const Contact = () => {
+  const soumettreContact = (event) => {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const nom = String(form.get('nom') || '').trim()
+    const email = String(form.get('email') || '').trim()
+    const telephone = String(form.get('telephone') || '').trim()
+    const message = String(form.get('message') || '').trim()
+    const sujet = encodeURIComponent('Demande d accompagnement - Bibliotheque UIYA')
+    const corps = encodeURIComponent(
+      `Nom: ${nom}\nEmail: ${email}\nTelephone: ${telephone}\n\nMessage:\n${message}`
+    )
+    window.location.href = `mailto:contact@uiya.edu?subject=${sujet}&body=${corps}`
+  }
+
   return (
     <section className="section contact-section" id="contact">
       <div className="contact-free reveal">
@@ -30,24 +44,24 @@ export const Contact = () => {
           </div>
         </div>
 
-        <form className="contact-free__form reveal">
+        <form className="contact-free__form reveal" onSubmit={soumettreContact}>
           <label>
             Nom complet
-            <input type="text" placeholder="Votre nom" />
+            <input name="nom" type="text" placeholder="Votre nom" required />
           </label>
           <label>
             Email
-            <input type="email" placeholder="prenom.nom@uiya.edu" />
+            <input name="email" type="email" placeholder="prenom.nom@uiya.edu" required />
           </label>
           <label>
             Telephone
-            <input type="text" placeholder="+225 00 00 00 00 00" />
+            <input name="telephone" type="text" placeholder="+225 00 00 00 00 00" />
           </label>
           <label>
             Message
-            <textarea rows="4" placeholder="Expliquez votre besoin" />
+            <textarea name="message" rows="4" placeholder="Expliquez votre besoin" required />
           </label>
-          <button type="button" className="btn btn--primary">
+          <button type="submit" className="btn btn--primary">
             Envoyer le message
           </button>
         </form>

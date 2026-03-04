@@ -1,4 +1,4 @@
-﻿.nav {
+.nav {
   position: fixed;
   top: 0;
   left: 0;
@@ -64,18 +64,43 @@ body.nav-visible .nav {
 }
 
 .nav__link {
+  position: relative;
   padding: 8px 12px;
   border-radius: 10px;
+  color: var(--brand-navy);
   transition: all 0.3s ease;
 }
 
+.nav__link::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s ease;
+}
+
 .nav__link:hover {
-  background: var(--accent-warm);
+  background: transparent;
+  color: var(--brand-burgundy);
+}
+
+.nav__link.is-active {
+  background: transparent;
   color: var(--brand-navy);
 }
 
+.nav__link.is-active::after {
+  transform: scaleX(1);
+  background: var(--brand-burgundy);
+}
+
 .nav__link--accent {
-  color: var(--brand-burgundy);
+  color: var(--brand-navy);
 }
 
 .nav__actions {
@@ -93,6 +118,25 @@ body.nav-visible .nav {
   min-width: 74px;
   padding: 8px 10px;
   gap: 8px;
+  position: relative;
+}
+
+.nav__notif-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #d62828;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border: 2px solid #fff;
 }
 
 .nav__profile-dropdown {
@@ -108,10 +152,12 @@ body.nav-visible .nav {
 }
 
 .nav__person-icon {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
-  border: 2px solid var(--brand-navy);
+  background: linear-gradient(145deg, #142a52, #0f1f3b);
+  border: 1px solid rgba(15, 31, 59, 0.35);
+  box-shadow: 0 6px 14px rgba(15, 31, 59, 0.18);
   position: relative;
   display: inline-block;
 }
@@ -122,8 +168,8 @@ body.nav-visible .nav {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: var(--brand-navy);
-  top: 3px;
+  background: #ffffff;
+  top: 5px;
   left: 50%;
   transform: translateX(-50%);
 }
@@ -131,12 +177,11 @@ body.nav-visible .nav {
 .nav__person-icon::after {
   content: '';
   position: absolute;
-  width: 12px;
+  width: 13px;
   height: 7px;
-  border-radius: 8px 8px 4px 4px;
-  border: 2px solid var(--brand-navy);
-  border-bottom: none;
-  bottom: 3px;
+  border-radius: 8px 8px 6px 6px;
+  background: #ffffff;
+  bottom: 4px;
   left: 50%;
   transform: translateX(-50%);
 }

@@ -1,241 +1,610 @@
-﻿import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+﻿/* eslint-disable react-refresh/only-export-components */
+import { createContext, useContext, useEffect, useState } from 'react'
+import { siteApi } from '../services/siteApi'
+import { useDemoMode } from './ContexteDemo'
+import {
+  creerDemoDemandes,
+  creerDemoNotifications,
+  creerDemoUtilisateur,
+  demoCatalogue,
+  demoTemplates
+} from '../data/demoSiteData'
 
 const ContexteAuth = createContext(null)
 
-const cleUtilisateur = 'uiya_user'
-const cleDemandes = 'uiya_requests'
-const cleNotifications = 'uiya_notifications'
-
-const lireLocal = (cle, fallback) => {
-  if (typeof window === 'undefined') return fallback
-  try {
-    const raw = window.localStorage.getItem(cle)
-    return raw ? JSON.parse(raw) : fallback
-  } catch (error) {
-    return fallback
-  }
+const mapperStatut = (statutBrut) => {
+  const statut = String(statutBrut || '').toLowerCase()
+  if (statut === 'demande_prolongation') return 'En attente'
+  if (['actif', 'en_livraison', 'prolonge'].includes(statut)) return 'Validee'
+  if (['retourne', 'annule', 'annulee', 'expiree'].includes(statut)) return 'Terminee'
+  if (['refusee', 'rejetee'].includes(statut)) return 'Refusee'
+  return 'En attente'
 }
 
-const ecrireLocal = (cle, valeur) => {
-  if (typeof window === 'undefined') return
-  window.localStorage.setItem(cle, JSON.stringify(valeur))
-}
-
-const normaliserUtilisateur = (user) => {
-  if (!user) return null
-  const email = user.email || ''
-  const baseNom = email.includes('@') ? email.split('@')[0].replace(/[._-]/g, ' ') : ''
-  const nomNettoye =
-    !user.name || user.name === 'Etudiant UIYA' || user.name === 'Utilisateur'
-      ? baseNom || 'Lecteur'
-      : user.name
-
+const mapperUtilisateur = (raw) => {
+  if (!raw) return null
   return {
-    id: user.id,
-    name: nomNettoye,
-    email: user.email || '',
-    telephone: user.telephone || '',
-    photo: user.photo || ''
+    id: String(raw.id || ''),
+    name: raw.nom || raw.name || 'Lecteur',
+    email: raw.email || '',
+    telephone: raw.telephone || '',
+    photo: raw.photo || ''
   }
 }
 
-const creerCode = () => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  let code = 'UIYA-'
-  for (let i = 0; i < 6; i += 1) {
-    code += chars[Math.floor(Math.random() * chars.length)]
-  }
-  return code
-}
+const mapperEmprunts = (items = []) =>
+  items.map((item) => ({
+    id: `emp-${item.id}`,
+    backendId: item.id,
+    titre: item?.livre?.titre || 'Livre',
+    auteur: item?.utilisateur?.nom || '-',
+    livreId: item?.livre?.id ?? null,
+    categorie: item?.livre?.categorie || '',
+    type: 'Emprunt',
+    statut: mapperStatut(item.statut),
+    statutBackend: String(item.statut || '').toLowerCase(),
+    code: item.codeRetrait || `EMP-${item.id}`,
+    creeLe: item.dateDemande || item.dateEmprunt || null,
+    dateRetourPrevue: item.retourPrevu || null,
+    prolongationDemandee: String(item.statut || '').toLowerCase() === 'demande_prolongation',
+    source: 'backend'
+  }))
 
-const ajouterJoursISO = (jours) => {
-  const date = new Date()
-  date.setDate(date.getDate() + jours)
-  return date.toISOString()
-}
-
-const construireDemande = ({ utilisateur, book, type }) => {
-  const code = creerCode()
-  const duree = Number(book?.dureeEmpruntJours) > 0 ? Number(book.dureeEmpruntJours) : 14
-
-  return {
-    id: 'r-' + Date.now(),
-    bookId: book.id,
-    titre: book.titre,
-    auteur: book.auteur,
-    categorie: book.categorie || '',
-    type,
-    statut: 'En attente',
-    code,
-    creeLe: new Date().toISOString(),
-    dateRetourPrevue: type === 'Emprunt' ? ajouterJoursISO(duree) : null,
-    dureeEmpruntJours: type === 'Emprunt' ? duree : null,
+const mapperReservations = (items = []) =>
+  items.map((item) => ({
+    id: `res-${item.id}`,
+    backendId: item.id,
+    titre: item?.livre?.titre || 'Livre',
+    auteur: item?.utilisateur?.nom || '-',
+    livreId: item?.livre?.id ?? null,
+    categorie: item?.livre?.categorie || '',
+    type: 'Reservation',
+    statut: String(item.statut || '').toLowerCase() === 'notifiee' ? 'A confirmer' : mapperStatut(item.statut),
+    statutBackend: String(item.statut || '').toLowerCase(),
+    code: `RES-${item.id}`,
+    creeLe: item.date || item.dateReservation || null,
+    dateRetourPrevue: null,
     prolongationDemandee: false,
-    prolongationStatut: null,
-    prolongationMotif: '',
-    utilisateur: {
-      id: utilisateur.id,
-      nom: utilisateur.name,
-      email: utilisateur.email,
-      telephone: utilisateur.telephone || '',
-      photo: utilisateur.photo || ''
-    },
-    adminMeta: {
-      source: 'site',
-      version: 1
-    }
+    source: 'backend'
+  }))
+
+const mapperNotifications = (items = []) =>
+  items.map((item) => ({
+    id: `n-${item.id}`,
+    backendId: item.id,
+    type: item.type || 'info',
+    canal: item.canal || 'site',
+    statut: item.statut || '',
+    lu: Boolean(Number(item.lu || 0)),
+    titre: item.sujet || 'Notification',
+    message: item.message || '',
+    creeLe: item.created_at || null
+  }))
+
+const trierDemandes = (items = []) =>
+  [...items].sort((a, b) => {
+    const da = new Date(a.creeLe || 0).getTime()
+    const db = new Date(b.creeLe || 0).getTime()
+    return db - da
+  })
+
+const injecterTemplate = (template = '', payload = {}) =>
+  String(template || '').replace(/\{(\w+)\}/g, (_, key) => String(payload?.[key] ?? ''))
+
+const estNombre = (valeur) => Number.isFinite(Number(valeur))
+const STATUTS_EMPRUNT_EN_COURS = new Set([
+  'en_attente',
+  'en_attente_livraison',
+  'en_livraison',
+  'actif',
+  'retard',
+  'prolonge',
+  'demande_prolongation'
+])
+
+const estMemeLivre = (demande, livreId, titreLivre) => {
+  if (estNombre(demande?.livreId) && estNombre(livreId)) {
+    return Number(demande.livreId) === Number(livreId)
   }
+  const titreDemande = String(demande?.titre || '').trim().toLowerCase()
+  const titreCible = String(titreLivre || '').trim().toLowerCase()
+  return titreDemande !== '' && titreDemande === titreCible
+}
+
+const aDejaDemandeEmpruntEnCours = (demandes = [], livreId, titreLivre) =>
+  demandes.some((item) => {
+    if (item?.type !== 'Emprunt') return false
+    const statut = String(item?.statutBackend || '').toLowerCase()
+    if (!STATUTS_EMPRUNT_EN_COURS.has(statut)) return false
+    return estMemeLivre(item, livreId, titreLivre)
+  })
+
+const aLivreDejaChezLecteur = (demandes = [], livreId, titreLivre) =>
+  demandes.some((item) => {
+    if (item?.type !== 'Emprunt') return false
+    const statut = String(item?.statutBackend || '').toLowerCase()
+    if (!['actif', 'retard', 'prolonge', 'demande_prolongation'].includes(statut)) return false
+    return estMemeLivre(item, livreId, titreLivre)
+  })
+const estEmpruntActif = (item) => {
+  const statutBackend = String(item?.statutBackend || '').toLowerCase()
+  if (statutBackend) return ['actif', 'retard', 'prolonge'].includes(statutBackend)
+  return String(item?.statut || '').toLowerCase() === 'validee'
+}
+const estReservationConfirmable = (item) =>
+  item?.type === 'Reservation' && String(item?.statutBackend || '').toLowerCase() === 'notifiee'
+const estDemandeAnnulable = (item) => {
+  const statutBackend = String(item?.statutBackend || '').toLowerCase()
+  if (item?.type === 'Emprunt') {
+    if (statutBackend) return ['en_attente', 'en_attente_livraison'].includes(statutBackend)
+    return String(item?.statut || '').toLowerCase() === 'en attente'
+  }
+  if (item?.type === 'Reservation') {
+    if (statutBackend) return ['active', 'notifiee'].includes(statutBackend)
+    return String(item?.statut || '').toLowerCase() === 'en attente'
+  }
+  return false
 }
 
 export const FournisseurAuth = ({ children }) => {
-  const [utilisateur, setUtilisateur] = useState(() =>
-    normaliserUtilisateur(lireLocal(cleUtilisateur, null))
-  )
-  const [demandes, setDemandes] = useState(() => lireLocal(cleDemandes, []))
-  const [notifications, setNotifications] = useState(() => lireLocal(cleNotifications, []))
+  const { demoMode } = useDemoMode()
+  const [utilisateur, setUtilisateur] = useState(null)
+  const [demandes, setDemandes] = useState([])
+  const [notifications, setNotifications] = useState([])
+  const [notificationsNonLues, setNotificationsNonLues] = useState(0)
+  const [livresBackend, setLivresBackend] = useState([])
+  const [chargement, setChargement] = useState(true)
+
+  const chargerLivresBackend = async () => {
+    try {
+      const livres = await siteApi.getPublicLivres()
+      const liste = Array.isArray(livres) ? livres : []
+      setLivresBackend(liste)
+      return liste
+    } catch {
+      setLivresBackend([])
+      return []
+    }
+  }
+
+  const chargerEspaceUtilisateur = async () => {
+    const [meRes, empruntsRes, reservationsRes, notificationsRes, unreadRes] = await Promise.all([
+      siteApi.me(),
+      siteApi.getMyEmprunts(),
+      siteApi.getMyReservations(),
+      siteApi.getMyNotifications({ limit: 50, canal: 'site' }),
+      siteApi.getMyNotificationsUnreadCount({ canal: 'site' })
+    ])
+
+    const user = mapperUtilisateur(meRes?.user)
+    const demandesMappees = trierDemandes([
+      ...mapperEmprunts(Array.isArray(empruntsRes) ? empruntsRes : []),
+      ...mapperReservations(Array.isArray(reservationsRes) ? reservationsRes : [])
+    ])
+
+    const notifsMappees = mapperNotifications(Array.isArray(notificationsRes) ? notificationsRes : [])
+    setUtilisateur(user)
+    setDemandes(demandesMappees)
+    setNotifications(notifsMappees)
+    const countApi = Number(unreadRes?.count)
+    setNotificationsNonLues(Number.isFinite(countApi) ? countApi : notifsMappees.filter((n) => !n.lu).length)
+  }
 
   useEffect(() => {
-    if (!utilisateur) return
-    const utilisateurNormalise = normaliserUtilisateur(utilisateur)
-    if (JSON.stringify(utilisateurNormalise) !== JSON.stringify(utilisateur)) {
-      setUtilisateur(utilisateurNormalise)
-      ecrireLocal(cleUtilisateur, utilisateurNormalise)
-    }
-  }, [utilisateur])
+    let actif = true
 
-  const connexion = (donnees) => {
-    const prochainUtilisateur = normaliserUtilisateur({
-      id: donnees.id || 'u-' + Date.now(),
-      name: donnees.name,
-      email: donnees.email,
-      telephone: donnees.telephone,
-      photo: donnees.photo
-    })
-    setUtilisateur(prochainUtilisateur)
-    ecrireLocal(cleUtilisateur, prochainUtilisateur)
-  }
+    const init = async () => {
+      setChargement(true)
 
-  const inscription = (donnees) => {
-    connexion(donnees)
-    const bienvenue = {
-      id: 'n-' + Date.now(),
-      titre: 'Bienvenue a la bibliotheque UIYA',
-      message: 'Votre compte est actif. Vous pouvez faire une demande demprunt ou reserver un livre.'
-    }
-    const prochainesNotifications = [bienvenue, ...notifications]
-    setNotifications(prochainesNotifications)
-    ecrireLocal(cleNotifications, prochainesNotifications)
-  }
-
-  const mettreAJourUtilisateur = (payload) => {
-    if (!utilisateur) return null
-    const prochain = normaliserUtilisateur({ ...utilisateur, ...payload })
-    setUtilisateur(prochain)
-    ecrireLocal(cleUtilisateur, prochain)
-
-    const prochainesDemandes = demandes.map((demande) => ({
-      ...demande,
-      utilisateur: {
-        ...(demande.utilisateur || {}),
-        id: prochain.id,
-        nom: prochain.name,
-        email: prochain.email,
-        telephone: prochain.telephone || '',
-        photo: prochain.photo || ''
+      if (demoMode) {
+        if (!actif) return
+        setUtilisateur(creerDemoUtilisateur())
+        setDemandes(trierDemandes(creerDemoDemandes()))
+        const demoNotifs = creerDemoNotifications().map((n) => ({ ...n, lu: false }))
+        setNotifications(demoNotifs)
+        setNotificationsNonLues(demoNotifs.length)
+        setChargement(false)
+        return
       }
-    }))
-    setDemandes(prochainesDemandes)
-    ecrireLocal(cleDemandes, prochainesDemandes)
 
-    return prochain
+      await chargerLivresBackend()
+      try {
+        await chargerEspaceUtilisateur()
+      } catch {
+        siteApi.clearTokens()
+        if (actif) {
+          setUtilisateur(null)
+          setDemandes([])
+          setNotifications([])
+          setNotificationsNonLues(0)
+        }
+      } finally {
+        if (actif) setChargement(false)
+      }
+    }
+
+    init()
+
+    return () => {
+      actif = false
+    }
+  }, [demoMode])
+
+  const connexion = async (donnees) => {
+    if (demoMode) {
+      setUtilisateur(creerDemoUtilisateur(donnees.email || 'demo@uiya.edu'))
+      if (!demandes.length) setDemandes(trierDemandes(creerDemoDemandes()))
+      if (!notifications.length) {
+        const demoNotifs = creerDemoNotifications().map((n) => ({ ...n, lu: false }))
+        setNotifications(demoNotifs)
+        setNotificationsNonLues(demoNotifs.length)
+      }
+      return { demo: true }
+    }
+
+    // Evite qu'un ancien token casse la nouvelle session.
+    siteApi.clearTokens()
+    const res = await siteApi.loginUser({
+      email: String(donnees.email || '').trim(),
+      password: String(donnees.password || '').trim()
+    })
+    siteApi.setTokens(res || {})
+    await chargerEspaceUtilisateur()
+    return res
   }
 
-  const deconnexion = () => {
+  const inscription = async (donnees) => {
+    if (demoMode) {
+      setUtilisateur(creerDemoUtilisateur(donnees.email || 'demo@uiya.edu'))
+      setDemandes(trierDemandes(creerDemoDemandes()))
+      const demoNotifs = creerDemoNotifications().map((n) => ({ ...n, lu: false }))
+      setNotifications(demoNotifs)
+      setNotificationsNonLues(demoNotifs.length)
+      return { demo: true }
+    }
+
+    const res = await siteApi.register({
+      nom: donnees.name,
+      email: donnees.email,
+      password: donnees.password,
+      role: 'Lecteur',
+      statut: 'Actif'
+    })
+    siteApi.setTokens(res || {})
+    await chargerEspaceUtilisateur()
+    return res
+  }
+
+  const mettreAJourUtilisateur = async (payload) => {
+    if (demoMode) {
+      const next = {
+        ...(utilisateur || creerDemoUtilisateur()),
+        name: payload.name,
+        email: payload.email,
+        telephone: payload.telephone || '',
+        photo: payload.photo || ''
+      }
+      setUtilisateur(next)
+      return next
+    }
+
+    const res = await siteApi.updateProfile({
+      nom: payload.name,
+      email: payload.email,
+      telephone: payload.telephone || null,
+      photo: payload.photo || null
+    })
+    const user = mapperUtilisateur(res?.user)
+    setUtilisateur(user)
+    return user
+  }
+
+  const deconnexion = async () => {
+    if (!demoMode) {
+      try {
+        await siteApi.logout()
+      } catch {
+        // ignore network/logout errors
+      }
+      siteApi.clearTokens()
+    }
     setUtilisateur(null)
-    ecrireLocal(cleUtilisateur, null)
+    setDemandes([])
+    setNotifications([])
+    setNotificationsNonLues(0)
   }
 
-  const creerDemande = ({ book, type }) => {
-    if (!utilisateur || !book || !type) return null
-    const prochaineDemande = construireDemande({ utilisateur, book, type })
+  const trouverLivreBackend = async (book) => {
+    if (demoMode) {
+      return demoCatalogue.find((item) => String(item.id) === String(book.id)) || book
+    }
 
-    const prochainesDemandes = [prochaineDemande, ...demandes]
-    setDemandes(prochainesDemandes)
-    ecrireLocal(cleDemandes, prochainesDemandes)
+    const liste = livresBackend.length ? livresBackend : await chargerLivresBackend()
 
-    const prochainesNotifications = [
-      {
-        id: 'n-' + Date.now(),
-        titre: 'Demande enregistree',
-        message: `Votre demande ${type.toLowerCase()} pour "${book.titre}" a ete enregistree. Code: ${prochaineDemande.code}.`
-      },
-      ...notifications
-    ]
-    setNotifications(prochainesNotifications)
-    ecrireLocal(cleNotifications, prochainesNotifications)
+    const idBrut = book.backendId ?? book.id
+    if (estNombre(idBrut)) {
+      const id = Number(idBrut)
+      const direct = liste.find((l) => Number(l.id) === id)
+      if (direct) return direct
+    }
 
-    return prochaineDemande
+    const titre = String(book.titre || '').trim().toLowerCase()
+    return liste.find((l) => String(l.titre || '').trim().toLowerCase() === titre) || null
+  }
+
+  const creerDemande = async ({ book, type }) => {
+    if (!utilisateur) throw new Error('Veuillez vous connecter.')
+
+    const backendLivre = await trouverLivreBackend(book)
+    if (!backendLivre) throw new Error('Ce livre est introuvable.')
+    if (aLivreDejaChezLecteur(demandes, backendLivre.id, backendLivre.titre || book.titre)) {
+      throw new Error('Vous avez deja ce livre en emprunt. Veuillez le deposer d abord.')
+    }
+    if (type === 'Emprunt' && aDejaDemandeEmpruntEnCours(demandes, backendLivre.id, backendLivre.titre || book.titre)) {
+      throw new Error('Une demande est deja en cours de traitement pour ce livre.')
+    }
+
+    if (demoMode) {
+      const id = `demo-${type.toLowerCase()}-${Date.now()}`
+      const codePrefix = type === 'Emprunt' ? 'EMP' : 'RES'
+      const code = `${codePrefix}-DEMO-${Math.floor(Math.random() * 8999 + 1000)}`
+      const nouvelle = {
+        id,
+        backendId: null,
+        titre: book.titre,
+        auteur: book.auteur,
+        livreId: estNombre(book.backendId ?? book.id) ? Number(book.backendId ?? book.id) : null,
+        categorie: book.categorie,
+        type,
+        statut: 'En attente',
+        statutBackend: type === 'Emprunt' ? 'en_attente' : 'active',
+        code,
+        creeLe: new Date().toISOString(),
+        dateRetourPrevue: type === 'Emprunt' ? new Date(Date.now() + 14 * 86400000).toISOString() : null,
+        prolongationDemandee: false,
+        source: 'demo'
+      }
+      setDemandes((prev) => trierDemandes([nouvelle, ...prev]))
+      setNotifications((prev) => [
+        {
+          id: `n-demo-${Date.now()}`,
+          backendId: null,
+          type: 'demande',
+          canal: 'site',
+          statut: 'envoye',
+          lu: false,
+          titre: demoTemplates?.demandeEnregistree?.titre || 'Demande enregistree',
+          message:
+            injecterTemplate(demoTemplates?.demandeEnregistree?.message, {
+              type: type.toLowerCase()
+            }) || `Votre demande ${type.toLowerCase()} a ete creee.`,
+          creeLe: new Date().toISOString()
+        },
+        ...prev
+      ])
+      setNotificationsNonLues((v) => v + 1)
+      return nouvelle
+    }
+
+    let code = 'N/A'
+    if (type === 'Emprunt') {
+      const res = await siteApi.createMyEmprunt({
+        livre_id: Number(backendLivre.id),
+        mode_retrait: 'sur_place'
+      })
+      code = res?.code_retrait || code
+    } else {
+      await siteApi.createMyReservation({ livre_id: Number(backendLivre.id) })
+    }
+
+    await chargerEspaceUtilisateur()
+    return { code }
   }
 
   const demanderProlongation = (demandeId) => {
-    const demande = demandes.find((item) => item.id === demandeId)
-    if (!demande || demande.type !== 'Emprunt' || demande.prolongationDemandee) return null
+    const cible = demandes.find((item) => item.id === demandeId)
+    if (!cible || cible.type !== 'Emprunt' || cible.prolongationDemandee || !estEmpruntActif(cible)) {
+      return null
+    }
 
-    const prochainesDemandes = demandes.map((item) =>
-      item.id === demandeId
-        ? {
-            ...item,
-            prolongationDemandee: true,
-            prolongationStatut: 'En attente',
-            statut: item.statut === 'En attente' ? item.statut : 'Prolongation demandee',
-            prolongationDemandeeLe: new Date().toISOString(),
-            adminMeta: {
-              ...(item.adminMeta || {}),
-              prolongation: true
-            }
-          }
-        : item
-    )
+    if (!demoMode) {
+      if (!cible.backendId) return null
+      return siteApi
+        .updateMyEmpruntStatus(cible.backendId, { statut: 'prolongation_demandee' })
+        .then(async () => {
+          await chargerEspaceUtilisateur()
+          return true
+        })
+    }
+
+    let modifie = false
+    const prochainesDemandes = demandes.map((item) => {
+      if (
+        item.id !== demandeId ||
+        item.type !== 'Emprunt' ||
+        item.prolongationDemandee ||
+        !estEmpruntActif(item)
+      ) {
+        return item
+      }
+      modifie = true
+      return {
+        ...item,
+        prolongationDemandee: true,
+        statut: item.statut === 'En attente' ? item.statut : 'En attente'
+      }
+    })
+
+    if (!modifie) return null
 
     setDemandes(prochainesDemandes)
-    ecrireLocal(cleDemandes, prochainesDemandes)
-
-    const prochainesNotifications = [
+    setNotifications((prev) => [
       {
-        id: 'n-' + Date.now(),
-        titre: 'Prolongation envoyee',
-        message: `Votre demande de prolongation pour "${demande.titre}" est en attente de validation.`
+        id: `n-local-${Date.now()}`,
+        backendId: null,
+        type: 'prolongation',
+        canal: 'site',
+        statut: 'envoye',
+        lu: false,
+        titre: demoTemplates?.prolongationEnvoyee?.titre || 'Prolongation envoyee',
+        message:
+          demoTemplates?.prolongationEnvoyee?.message ||
+          'Votre demande de prolongation a ete transmise.',
+        creeLe: new Date().toISOString()
       },
-      ...notifications
-    ]
-    setNotifications(prochainesNotifications)
-    ecrireLocal(cleNotifications, prochainesNotifications)
-
+      ...prev
+    ])
+    setNotificationsNonLues((v) => v + 1)
     return true
   }
 
-  const value = useMemo(
-    () => ({
-      utilisateur,
-      connexion,
-      inscription,
-      mettreAJourUtilisateur,
-      deconnexion,
-      demandes,
-      notifications,
-      creerDemande,
-      demanderProlongation
-    }),
-    [utilisateur, demandes, notifications]
-  )
+  const annulerDemande = async (demandeId) => {
+    const cible = demandes.find((item) => item.id === demandeId)
+    if (!cible || !estDemandeAnnulable(cible)) return false
+
+    if (demoMode) {
+      setDemandes((prev) =>
+        prev.map((item) =>
+          item.id === demandeId
+            ? {
+                ...item,
+                statut: 'Terminee',
+                statutBackend: item.type === 'Emprunt' ? 'annule' : 'annulee'
+              }
+            : item
+        )
+      )
+      setNotifications((prev) => [
+        {
+          id: `n-local-${Date.now()}`,
+          backendId: null,
+          type: 'annulation',
+          canal: 'site',
+          statut: 'envoye',
+          lu: false,
+          titre: demoTemplates?.demandeAnnulee?.titre || 'Demande annulee',
+          message:
+            injecterTemplate(demoTemplates?.demandeAnnulee?.message, {
+              type: cible.type.toLowerCase(),
+              code: cible.code
+            }) || `Votre demande ${cible.type.toLowerCase()} (${cible.code}) a ete annulee.`,
+          creeLe: new Date().toISOString()
+        },
+        ...prev
+      ])
+      setNotificationsNonLues((v) => v + 1)
+      return true
+    }
+
+    if (!cible.backendId) return false
+    if (cible.type === 'Emprunt') {
+      await siteApi.updateMyEmpruntStatus(cible.backendId, { statut: 'annule' })
+    } else {
+      await siteApi.updateMyReservationStatus(cible.backendId, { statut: 'annulee' })
+    }
+    await chargerEspaceUtilisateur()
+    return true
+  }
+
+  const confirmerReservation = async (demandeId) => {
+    const cible = demandes.find((item) => item.id === demandeId)
+    if (!cible || !estReservationConfirmable(cible) || !cible.backendId) return false
+
+    if (demoMode) {
+      setDemandes((prev) =>
+        prev.map((item) =>
+          item.id === demandeId
+            ? {
+                ...item,
+                statut: 'Validee',
+                statutBackend: 'confirmee'
+              }
+            : item
+        )
+      )
+      setNotifications((prev) => [
+        {
+          id: `n-local-${Date.now()}`,
+          backendId: null,
+          type: 'reservation_confirmee',
+          canal: 'site',
+          statut: 'envoye',
+          lu: false,
+          titre: demoTemplates?.reservationConfirmee?.titre || 'Reservation confirmee',
+          message:
+            injecterTemplate(demoTemplates?.reservationConfirmee?.message, {
+              code: cible.code
+            }) || `Votre reservation (${cible.code}) a ete confirmee.`,
+          creeLe: new Date().toISOString()
+        },
+        ...prev
+      ])
+      setNotificationsNonLues((v) => v + 1)
+      return true
+    }
+
+    await siteApi.updateMyReservationStatus(cible.backendId, { statut: 'confirmee' })
+    await chargerEspaceUtilisateur()
+    return true
+  }
+
+  const marquerNotificationLue = async (id) => {
+    if (!id) return
+    if (demoMode) {
+      setNotifications((prev) =>
+        prev.map((n) => (String(n.id) === String(id) ? { ...n, lu: true } : n))
+      )
+      setNotificationsNonLues((v) => Math.max(0, v - 1))
+      return
+    }
+    const notif = notifications.find((n) => String(n.id) === String(id))
+    if (!notif?.backendId || notif.lu) return
+    await siteApi.markMyNotificationRead(notif.backendId)
+    setNotifications((prev) =>
+      prev.map((n) => (String(n.id) === String(id) ? { ...n, lu: true } : n))
+    )
+    setNotificationsNonLues((v) => Math.max(0, v - 1))
+  }
+
+  const marquerToutesNotificationsLues = async () => {
+    if (demoMode) {
+      setNotifications((prev) => prev.map((n) => ({ ...n, lu: true })))
+      setNotificationsNonLues(0)
+      return
+    }
+    await siteApi.markAllMyNotificationsRead({ canal: 'site' })
+    setNotifications((prev) => prev.map((n) => ({ ...n, lu: true })))
+    setNotificationsNonLues(0)
+  }
+
+  const value = {
+    utilisateur,
+    connexion,
+    inscription,
+    mettreAJourUtilisateur,
+    deconnexion,
+    demandes,
+    notifications,
+    notificationsNonLues,
+    creerDemande,
+    demanderProlongation,
+    annulerDemande,
+    confirmerReservation,
+    marquerNotificationLue,
+    marquerToutesNotificationsLues,
+    chargement,
+    demoMode
+  }
 
   return <ContexteAuth.Provider value={value}>{children}</ContexteAuth.Provider>
 }
 
-export const utiliserAuth = () => {
+export const useAuth = () => {
   const ctx = useContext(ContexteAuth)
   if (!ctx) {
-    throw new Error('utiliserAuth doit etre utilise dans FournisseurAuth')
+    throw new Error('useAuth doit etre utilise dans FournisseurAuth')
   }
   return ctx
 }
+
+export const utiliserAuth = useAuth

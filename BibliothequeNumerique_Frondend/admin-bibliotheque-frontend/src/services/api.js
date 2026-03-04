@@ -1,5 +1,6 @@
 const API_BASE =
   window?.__BN_API_BASE__ ||
+  import.meta.env.VITE_API_BASE_URL ||
   "http://localhost/dashboard/BibliothequeNumerique/BibliothequeNumerique_Backend/public/index.php";
 // Suit en temps reel le nombre de requetes reseau en cours (loader global UI).
 let pendingRequests = 0;

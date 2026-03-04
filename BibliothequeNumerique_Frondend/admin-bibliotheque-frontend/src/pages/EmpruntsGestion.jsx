@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "../styles/emprunts.css";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import CollapsibleCard from "../components/CollapsibleCard";
@@ -15,7 +15,7 @@ import { DEFAULT_BOOK_COVER_ICON, coverSrc } from "../utils/bookCover";
 
 const STATUTS_VALIDABLES = new Set(["en_attente", "en_attente_livraison"]);
 const STATUTS_RELANCABLES = new Set(["actif", "retard", "prolonge"]);
-const STATUTS_PROLONGEABLES = new Set(["actif", "retard"]);
+const STATUTS_PROLONGEABLES = new Set(["actif", "retard", "demande_prolongation"]);
 const STATUTS_RETOURNABLES = new Set(["actif", "retard", "prolonge"]);
 const STATUTS_FICHE = new Set(["actif", "retard", "prolonge", "retourne"]);
 
@@ -207,6 +207,7 @@ export default function EmpruntsGestion() {
 
   function badgeClasse(s) {
     if (s === "en_attente" || s === "en_attente_livraison") return "orange";
+    if (s === "demande_prolongation") return "orange";
     if (s === "en_livraison") return "bleu";
     if (s === "actif") return "bleu";
     if (s === "retard") return "rouge";
@@ -215,7 +216,7 @@ export default function EmpruntsGestion() {
     return "gris";
   }
 
-  async function refreshLoanAndBookData() {
+  const refreshLoanAndBookData = useCallback(async () => {
     const [freshEmprunts, freshLivres] = await Promise.all([
       api.getEmprunts(),
       api.getLivres()
@@ -223,7 +224,15 @@ export default function EmpruntsGestion() {
     setListe(freshEmprunts);
     setLivres(freshLivres);
     return freshEmprunts;
-  }
+  }, [setListe, setLivres]);
+
+  useEffect(() => {
+    if (demoMode) return undefined;
+    const intervalId = window.setInterval(() => {
+      refreshLoanAndBookData().catch(() => {});
+    }, 15000);
+    return () => window.clearInterval(intervalId);
+  }, [demoMode, refreshLoanAndBookData]);
 
   function canValidateLoan(row) {
     return STATUTS_VALIDABLES.has(row?.statut);
@@ -277,6 +286,39 @@ export default function EmpruntsGestion() {
     }
   }
 
+
+
+  function getRefusProlongationStatus(row) {
+    const retourPrevu = row?.retourPrevu ? new Date(row.retourPrevu) : null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (retourPrevu instanceof Date && !Number.isNaN(retourPrevu.getTime()) && retourPrevu < today) {
+      return "retard";
+    }
+    return "actif";
+  }
+
+  async function refuserProlongation(row) {
+    if (row?.statut !== "demande_prolongation") {
+      const msg = "Action reservee aux demandes de prolongation.";
+      push(msg, "warn");
+      openDialog(msg, "warn");
+      return;
+    }
+    const ok = window.confirm("Refuser cette demande de prolongation ?");
+    if (!ok) return;
+    try {
+      const statutRefus = getRefusProlongationStatus(row);
+      await api.updateEmpruntStatut(row.id, { statut: statutRefus });
+      await refreshLoanAndBookData();
+      push("Demande de prolongation refusee.", "info");
+    } catch (err) {
+      const msg = err.message || "Erreur de mise a jour.";
+      push(msg, "error");
+      openDialog(msg, "error", "Erreur");
+    }
+  }
+
   async function marquerRetour(row) {
     if (!canMarkReturnLoan(row)) {
       const msg = "Action non autorisee pour ce statut.";
@@ -305,9 +347,10 @@ export default function EmpruntsGestion() {
       return;
     }
     try {
-      await api.updateEmpruntStatut(row.id, { statut: "retard" });
+      const dateRelance = new Date().toISOString().slice(0, 10);
+      await api.updateEmpruntStatut(row.id, { statut: "retard", force_notify: true, date_relance: dateRelance });
       await refreshLoanAndBookData();
-      push("Relance envoyée (simulé).", "warn");
+      push("Relance retard envoyee au lecteur.", "warn");
     } catch (err) {
       const msg = err.message || "Erreur de mise a jour.";
       push(msg, "error");
@@ -716,6 +759,15 @@ export default function EmpruntsGestion() {
           <button
             type="button"
             className="emp-btn emp-btn-secondaire"
+            onClick={() => refreshLoanAndBookData().catch(() => {})}
+            title="Recharger la liste des emprunts"
+          >
+            <i className="bi bi-arrow-clockwise" />
+            <span>Actualiser</span>
+          </button>
+          <button
+            type="button"
+            className="emp-btn emp-btn-secondaire"
             onClick={() => navigate("/parametres?onglet=notifications")}
             title="Ouvrir la gestion des rappels et des types de messages"
           >
@@ -733,7 +785,7 @@ export default function EmpruntsGestion() {
             <span>Envoyer</span>
           </button>
           <div className="emp-export">
-            <button type="button" className="emp-btn emp-btn-secondaire">
+            <button type="button" className="emp-btn emp-btn-secondaire" onClick={exporterExcel} title="Exporter en CSV">
               <i className="bi bi-download" />
               <span>Exporter</span>
             </button>
@@ -939,6 +991,7 @@ export default function EmpruntsGestion() {
           <option value="en_attente_livraison">Attente livraison</option>
           <option value="en_livraison">En livraison</option>
           <option value="actif">Actifs</option>
+          <option value="demande_prolongation">Demandes prolongation</option>
           <option value="retard">En retard</option>
           <option value="retourne">Retournés</option>
           <option value="prolonge">Prolongés</option>
@@ -1120,8 +1173,20 @@ export default function EmpruntsGestion() {
                               }}
                             >
                               <i className="bi bi-clock-history" />
-                              Prolonger
+                              {r.statut === "demande_prolongation" ? "Accepter prolongation" : "Prolonger"}
                             </button>
+                            {r.statut === "demande_prolongation" ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActionMenuId(null);
+                                  refuserProlongation(r);
+                                }}
+                              >
+                                <i className="bi bi-x-circle" />
+                                Refuser prolongation
+                              </button>
+                            ) : null}
                             <button
                               type="button"
                               disabled={!canMarkReturnLoan(r)}
@@ -1158,4 +1223,6 @@ export default function EmpruntsGestion() {
     </div>
   );
 }
+
+
 

@@ -1,10 +1,10 @@
 ﻿{
   "admin": {
-    "nom": "Kouassi Jean",
+    "nom": "Koffi Kouassi",
     "role": "Administrateur",
-    "email": "kouassi.jean@email.com",
+    "email": "kouassi.amani.kouassi@email.com",
     "telephone": "+225 07 12 34 56 78",
-    "photo": "https://i.pravatar.cc/120?img=12"
+    "photo": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80"
   },
   "systeme": {
     "emprunts": {
@@ -80,4 +80,5 @@
     "theme": "Clair"
   }
 }
+
 

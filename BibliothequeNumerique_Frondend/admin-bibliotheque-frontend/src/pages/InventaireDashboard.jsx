@@ -1,13 +1,15 @@
 ﻿// src/pages/InventaireDashboard.jsx
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { mockLivres } from "../services/mockData";
 import "../styles/inventaire.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDataStore } from "../context/DataContext";
 import { formatDateFR } from "../utils/date";
 
 export default function InventaireDashboard() {
+  const navigation = useNavigate();
   const seuilAlerteStock = mockLivres.seuilAlerteStock ?? 3;
+  const [pageHistorique, setPageHistorique] = useState(1);
   const { livres, categories, inventaires, utilisateurs } = useDataStore();
   const { data: livresData } = livres;
   const { data: categoriesData } = categories;
@@ -113,6 +115,14 @@ export default function InventaireDashboard() {
     });
   }, [inventairesData, utilisateursData, categoriesListe]);
 
+  const historiqueParPage = 6;
+  const totalPagesHistorique = Math.max(1, Math.ceil(historique.length / historiqueParPage));
+  const pageHistoriqueSafe = Math.min(pageHistorique, totalPagesHistorique);
+  const historiquePage = useMemo(() => {
+    const debut = (pageHistoriqueSafe - 1) * historiqueParPage;
+    return historique.slice(debut, debut + historiqueParPage);
+  }, [historique, pageHistoriqueSafe]);
+
   return (
     <div className="inv">
       {/* Entête */}
@@ -128,10 +138,10 @@ export default function InventaireDashboard() {
             <span>Nouvel inventaire</span>
           </Link>
 
-          <a href="#historique" className="inv-btn inv-btn-secondaire">
+          <Link to="/emprunts" className="inv-btn inv-btn-secondaire">
             <i className="bi bi-clock-history" />
             <span>Historique</span>
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -202,7 +212,13 @@ export default function InventaireDashboard() {
         <div className="inv-bloc">
           <div className="inv-bloc-entete">
             <div className="inv-bloc-titre">Alertes</div>
-            <button type="button" className="inv-btn-icone" aria-label="options">
+            <button
+              type="button"
+              className="inv-btn-icone"
+              aria-label="options"
+              onClick={() => navigation("/inventaire/nouveau")}
+              title="Nouvel inventaire"
+            >
               <i className="bi bi-three-dots" />
             </button>
           </div>
@@ -237,7 +253,7 @@ export default function InventaireDashboard() {
               </tr>
             </thead>
             <tbody>
-              {historique.map((h) => (
+              {historiquePage.map((h) => (
                 <tr key={h.id}>
                   <td>{h.date}</td>
                   <td className="inv-td-categorie">{h.categorie}</td>
@@ -253,9 +269,9 @@ export default function InventaireDashboard() {
                     <StatutInventaire statut={h.statut} />
                   </td>
                   <td className="inv-col-action">
-                    <button type="button" className="inv-btn-ligne">
+                    <Link to={`/inventaire/nouveau?categorie=${encodeURIComponent(h.categorie || "")}`} className="inv-btn-ligne">
                       Voir <i className="bi bi-chevron-right" />
-                    </button>
+                    </Link>
                   </td>
                 </tr>
               ))}
@@ -263,11 +279,30 @@ export default function InventaireDashboard() {
           </table>
 
           <div className="inv-pagination">
-            <span className="inv-muted">{historique.length ? `1-${historique.length} sur ${historique.length}` : "0"}</span>
-            <button className="inv-btn-icone" type="button" aria-label="précédent">
+            <span className="inv-muted">
+              {historique.length
+                ? `${(pageHistoriqueSafe - 1) * historiqueParPage + 1}-${Math.min(
+                    pageHistoriqueSafe * historiqueParPage,
+                    historique.length
+                  )} sur ${historique.length}`
+                : "0"}
+            </span>
+            <button
+              className="inv-btn-icone"
+              type="button"
+              aria-label="précédent"
+              onClick={() => setPageHistorique((p) => Math.max(1, p - 1))}
+              disabled={pageHistoriqueSafe <= 1}
+            >
               <i className="bi bi-chevron-left" />
             </button>
-            <button className="inv-btn-icone" type="button" aria-label="suivant">
+            <button
+              className="inv-btn-icone"
+              type="button"
+              aria-label="suivant"
+              onClick={() => setPageHistorique((p) => Math.min(totalPagesHistorique, p + 1))}
+              disabled={pageHistoriqueSafe >= totalPagesHistorique}
+            >
               <i className="bi bi-chevron-right" />
             </button>
           </div>

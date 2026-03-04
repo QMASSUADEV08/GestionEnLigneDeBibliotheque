@@ -16,12 +16,41 @@
   gap: 10px;
 }
 
+.notifications-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.notifications-filtres {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.notifications-filtres select {
+  border: 1px solid #d6e2f4;
+  background: #fff;
+  padding: 8px 10px;
+  color: #233753;
+}
+
 .notification {
   padding: 14px;
   background: linear-gradient(140deg, #f8fbff, #eef4ff);
   border: 1px solid #d6e2f4;
   display: grid;
   gap: 5px;
+}
+
+.notification.is-unread {
+  border-left: 4px solid #d62828;
+}
+
+.notification.is-read {
+  opacity: 0.86;
 }
 
 .notification__chip {
@@ -42,4 +71,9 @@
 .notification p {
   color: #5e6f87;
   font-size: 14px;
+}
+
+.notification small {
+  color: #7b8798;
+  font-size: 12px;
 }

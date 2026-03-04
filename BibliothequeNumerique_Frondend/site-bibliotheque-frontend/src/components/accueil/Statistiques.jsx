@@ -61,7 +61,7 @@ const statistiques = [
   }
 ]
 
-const utiliserCompteur = (valeurFinale, actif, duree = 1400) => {
+const useCompteur = (valeurFinale, actif, duree = 1400) => {
   const [valeur, setValeur] = useState(0)
 
   useEffect(() => {
@@ -89,7 +89,7 @@ const utiliserCompteur = (valeurFinale, actif, duree = 1400) => {
 const StatItem = ({ item }) => {
   const ref = useRef(null)
   const [actif, setActif] = useState(false)
-  const valeur = utiliserCompteur(item.valeur, actif)
+  const valeur = useCompteur(item.valeur, actif)
 
   useEffect(() => {
     if (!ref.current) return

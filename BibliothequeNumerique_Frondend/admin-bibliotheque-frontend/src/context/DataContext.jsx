@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useDataSource } from "../services/useDataSource";
 import {
   mockLivres,
@@ -26,7 +26,9 @@ const EMPTY_SETTINGS = {
 export function DataProvider({ children }) {
   const [demoMode, setDemoModeState] = useState(() => {
     if (typeof window === "undefined") return false;
-    return window.localStorage.getItem(DEMO_KEY) === "true";
+    const saved = window.localStorage.getItem(DEMO_KEY);
+    if (saved === null) return true;
+    return saved === "true";
   });
 
   const livres = useDataSource("livres", demoMode ? (mockLivres.livres ?? []) : []);
@@ -68,13 +70,13 @@ export function DataProvider({ children }) {
         const data = await fetcher();
         setter(data);
         return;
-      } catch (e) {
+      } catch {
         if (i === retries) return;
       }
     }
   }
 
-  async function loadAllFromApi() {
+  const loadAllFromApi = useCallback(async () => {
     // Chargement parallele de toutes les sources de donnees de l'admin.
     await Promise.all([
       withRetry(() => api.getLivres(), livres.setData, 1),
@@ -86,13 +88,22 @@ export function DataProvider({ children }) {
       withRetry(() => api.getInventaires(), inventaires.setData, 1),
       withRetry(() => api.getSettings(), settings.setData, 1)
     ]);
-  }
+  }, [livres.setData, utilisateurs.setData, emprunts.setData, reservations.setData, notifications.setData, categories.setData, inventaires.setData, settings.setData]);
+
+  useEffect(() => {
+    // Si un admin est connecte, on force le mode reel pour afficher les vraies donnees.
+    if (token && demoMode) {
+      setDemoModeState(false);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(DEMO_KEY, "false");
+      }
+    }
+  }, [token, demoMode]);
 
   useEffect(() => {
     if (!token || demoMode) return;
     loadAllFromApi();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, demoMode]);
+  }, [token, demoMode, loadAllFromApi]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -119,7 +130,7 @@ export function DataProvider({ children }) {
     // On conserve les donnees courantes pendant le refresh pour eviter le "0 partout".
     loadAllFromApi();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demoMode, token]);
+  }, [demoMode, token, loadAllFromApi]);
 
   function setDemoMode(next) {
     setDemoModeState(next);
@@ -143,7 +154,7 @@ export function DataProvider({ children }) {
       if (demoMode) return;
       loadAllFromApi();
     }
-  }), [livres, utilisateurs, emprunts, reservations, notifications, categories, inventaires, settings, demoMode]);
+  }), [livres, utilisateurs, emprunts, reservations, notifications, categories, inventaires, settings, demoMode, loadAllFromApi]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

@@ -26,6 +26,10 @@
   background: #e9edf2;
 }
 
+.book-simple__cover--fallback {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
 .book-simple__body {
   padding: 4px 2px 1px;
   width: 82%;

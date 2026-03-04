@@ -1,4 +1,5 @@
-﻿import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+﻿/* eslint-disable react-refresh/only-export-components */
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 const ContexteRouteur = createContext(null)
 
@@ -51,39 +52,38 @@ export const FournisseurRouteur = ({ routes, children }) => {
     return () => window.removeEventListener('popstate', gererRetour)
   }, [])
 
-  const naviguer = (vers) => {
-    if (vers === chemin) return
-    window.history.pushState({}, '', vers)
-    setChemin(vers)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  const value = useMemo(() => ({ chemin, naviguer, routes }), [chemin, routes])
-
-  return (
-    <ContexteRouteur.Provider value={value}>
-      {children}
-    </ContexteRouteur.Provider>
+  const naviguer = useCallback(
+    (vers) => {
+      if (vers === chemin) return
+      window.history.pushState({}, '', vers)
+      setChemin(vers)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    },
+    [chemin]
   )
+
+  const value = useMemo(() => ({ chemin, naviguer, routes }), [chemin, naviguer, routes])
+
+  return <ContexteRouteur.Provider value={value}>{children}</ContexteRouteur.Provider>
 }
 
-export const utiliserRouteur = () => {
+export const useRouteur = () => {
   const ctx = useContext(ContexteRouteur)
   if (!ctx) {
-    throw new Error('utiliserRouteur doit etre utilise dans FournisseurRouteur')
+    throw new Error('useRouteur doit etre utilise dans FournisseurRouteur')
   }
   return ctx
 }
 
 export const VueRouteur = () => {
-  const { chemin, routes } = utiliserRouteur()
+  const { chemin, routes } = useRouteur()
   const { route, params } = trouverRoute(chemin, routes)
   if (!route) return null
   return route.element(params)
 }
 
 export const Lien = ({ to, children, className, onClick, ...rest }) => {
-  const { naviguer } = utiliserRouteur()
+  const { naviguer } = useRouteur()
 
   const handleClick = (event) => {
     if (onClick) onClick(event)
@@ -116,6 +116,4 @@ export const Lien = ({ to, children, className, onClick, ...rest }) => {
   )
 }
 
-
-
-
+export const utiliserRouteur = useRouteur

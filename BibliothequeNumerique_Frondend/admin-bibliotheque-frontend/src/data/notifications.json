@@ -1,12 +1,13 @@
 ﻿{
   "notifications": [
-    {"id": 301, "user_nom": "Jean Dupont", "user_email": "jean@email.com", "canal": "email", "sujet": "Rappel retour", "message": "Votre retour est prévu demain.", "statut": "envoye", "last_error": null},
-    {"id": 302, "user_nom": "Marie Martin", "user_email": "marie@email.com", "canal": "email", "sujet": "Retard", "message": "Votre emprunt est en retard.", "statut": "echec", "last_error": "Email introuvable"},
-    {"id": 303, "user_nom": "Lucas Bernard", "user_email": "lucas@email.com", "canal": "email", "sujet": "Livre disponible", "message": "Votre réservation est disponible.", "statut": "cree", "last_error": null},
-    {"id": 304, "user_nom": "Sophie Leroy", "user_email": "sophie@email.com", "canal": "email", "sujet": "Emprunt validé", "message": "Votre emprunt a été validé.", "statut": "envoye", "last_error": null},
-    {"id": 305, "user_nom": "Aminata Traoré", "user_email": "aminata@email.com", "canal": "email", "sujet": "Rappel retour", "message": "Votre retour est prévu aujourd'hui.", "statut": "envoye", "last_error": null},
+    {"id": 301, "user_nom": "Amani Kouassi", "user_email": "amani.kouassi@email.com", "canal": "email", "sujet": "Rappel retour", "message": "Votre retour est prévu demain.", "statut": "envoye", "last_error": null},
+    {"id": 302, "user_nom": "Nadia Diop", "user_email": "nadia.diop@email.com", "canal": "email", "sujet": "Retard", "message": "Votre emprunt est en retard.", "statut": "echec", "last_error": "Email introuvable"},
+    {"id": 303, "user_nom": "Yao N'Dri", "user_email": "yao.ndri@email.com", "canal": "email", "sujet": "Livre disponible", "message": "Votre réservation est disponible.", "statut": "cree", "last_error": null},
+    {"id": 304, "user_nom": "Aicha Konate", "user_email": "aicha.konate@email.com", "canal": "email", "sujet": "Emprunt validé", "message": "Votre emprunt a été validé.", "statut": "envoye", "last_error": null},
+    {"id": 305, "user_nom": "Aminata Traoré", "user_email": "aminata.traore@email.com", "canal": "email", "sujet": "Rappel retour", "message": "Votre retour est prévu aujourd'hui.", "statut": "envoye", "last_error": null},
     {"id": 306, "user_nom": "Koffi Mensah", "user_email": "koffi@email.com", "canal": "email", "sujet": "Retard", "message": "Votre emprunt est en retard.", "statut": "echec", "last_error": "Adresse email invalide"},
-    {"id": 307, "user_nom": "Sarah Diallo", "user_email": "sarah@email.com", "canal": "email", "sujet": "Livre disponible", "message": "Votre réservation est disponible.", "statut": "cree", "last_error": null},
-    {"id": 308, "user_nom": "Mohamed Koné", "user_email": "mohamed@email.com", "canal": "email", "sujet": "Rappel retour", "message": "Votre retour est prévu demain.", "statut": "envoye", "last_error": null}
+    {"id": 307, "user_nom": "Mariam Diallo", "user_email": "mariam.diallo@email.com", "canal": "email", "sujet": "Livre disponible", "message": "Votre réservation est disponible.", "statut": "cree", "last_error": null},
+    {"id": 308, "user_nom": "Mohamed Koné", "user_email": "moussa.kone@email.com", "canal": "email", "sujet": "Rappel retour", "message": "Votre retour est prévu demain.", "statut": "envoye", "last_error": null}
   ]
 }
+

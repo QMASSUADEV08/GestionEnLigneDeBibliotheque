@@ -1,0 +1,1233 @@
+{
+  "utilisateur": {
+    "id": "demo-user-001",
+    "name": "Amani Kouassi",
+    "email": "demo@uiya.edu",
+    "telephone": "+225 01 02 03 04 05",
+    "photo": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80"
+  },
+  "catalogue": [
+    {
+      "id": "uiya-001",
+      "titre": "Leadership Strategique",
+      "auteur": "Nadia Kouame",
+      "categorie": "Gestion",
+      "annee": 2021,
+      "langue": "Francais",
+      "pages": 312,
+      "note": 4.6,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5670-1",
+      "couverture": {
+        "de": "#1f2a44",
+        "vers": "#8b1f2f"
+      },
+      "motsCles": [
+        "strategie",
+        "management",
+        "innovation"
+      ],
+      "description": "Une exploration moderne du leadership academique et des organisations agiles, avec des outils concrets pour piloter des equipes et des projets.",
+      "backendId": null,
+      "exemplairesDisponibles": 1,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-002",
+      "titre": "Code & Confiance",
+      "auteur": "Mariam Diallo",
+      "categorie": "Informatique",
+      "annee": 2023,
+      "langue": "Francais",
+      "pages": 268,
+      "note": 4.8,
+      "statut": "Limite",
+      "isbn": "978-2-1234-5671-8",
+      "couverture": {
+        "de": "#0f1f3b",
+        "vers": "#caa35c"
+      },
+      "motsCles": [
+        "securite",
+        "web",
+        "bonnes pratiques"
+      ],
+      "description": "Les fondamentaux de la securite applicative pour les equipes modernes. Des scenarios realistes et des checklists pour des projets fiables.",
+      "backendId": null,
+      "exemplairesDisponibles": 2,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-003",
+      "titre": "Economie Africaine Moderne",
+      "auteur": "Yao Mensah",
+      "categorie": "Economie",
+      "annee": 2020,
+      "langue": "Francais",
+      "pages": 354,
+      "note": 4.3,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5672-5",
+      "couverture": {
+        "de": "#223046",
+        "vers": "#b3543c"
+      },
+      "motsCles": [
+        "macro",
+        "developpement",
+        "politiques publiques"
+      ],
+      "description": "Une analyse claire des dynamiques economiques du continent, avec des etudes de cas et des donnees recentes.",
+      "backendId": null,
+      "exemplairesDisponibles": 3,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-004",
+      "titre": "Droit des Affaires",
+      "auteur": "Amelie Kone",
+      "categorie": "Droit",
+      "annee": 2022,
+      "langue": "Francais",
+      "pages": 402,
+      "note": 4.5,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5673-2",
+      "couverture": {
+        "de": "#1c2b52",
+        "vers": "#7d2433"
+      },
+      "motsCles": [
+        "contrats",
+        "fiscalite",
+        "entreprises"
+      ],
+      "description": "Un guide complet du droit des affaires, structure pour les etudiants et les professionnels.",
+      "backendId": null,
+      "exemplairesDisponibles": 4,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-005",
+      "titre": "Intelligence des Donnees",
+      "auteur": "Issa Traore",
+      "categorie": "Informatique",
+      "annee": 2024,
+      "langue": "Francais",
+      "pages": 288,
+      "note": 4.7,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5674-9",
+      "couverture": {
+        "de": "#0f1f3b",
+        "vers": "#2f5f8f"
+      },
+      "motsCles": [
+        "data",
+        "ia",
+        "analyse"
+      ],
+      "description": "Des bases solides pour comprendre la data moderne, de la preparation a la visualisation.",
+      "backendId": null,
+      "exemplairesDisponibles": 5,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-006",
+      "titre": "Psychologie de la Motivation",
+      "auteur": "Helene Bamba",
+      "categorie": "Psychologie",
+      "annee": 2019,
+      "langue": "Francais",
+      "pages": 246,
+      "note": 4.2,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5675-6",
+      "couverture": {
+        "de": "#2b3a55",
+        "vers": "#caa35c"
+      },
+      "motsCles": [
+        "motivation",
+        "coaching",
+        "apprentissage"
+      ],
+      "description": "Comprendre les leviers psychologiques qui soutiennent l engagement et la reussite academique.",
+      "backendId": null,
+      "exemplairesDisponibles": 1,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-007",
+      "titre": "Sciences Appliquees",
+      "auteur": "Jean Koffi",
+      "categorie": "Sciences",
+      "annee": 2018,
+      "langue": "Francais",
+      "pages": 380,
+      "note": 4.1,
+      "statut": "Limite",
+      "isbn": "978-2-1234-5676-3",
+      "couverture": {
+        "de": "#1a2e3b",
+        "vers": "#5f7a6b"
+      },
+      "motsCles": [
+        "physique",
+        "chimie",
+        "laboratoire"
+      ],
+      "description": "Des experiences appliquees et des rappels essentiels pour les filieres scientifiques.",
+      "backendId": null,
+      "exemplairesDisponibles": 2,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-008",
+      "titre": "Lettres & Societes",
+      "auteur": "Clarisse Nguessan",
+      "categorie": "Lettres",
+      "annee": 2021,
+      "langue": "Francais",
+      "pages": 298,
+      "note": 4.4,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5677-0",
+      "couverture": {
+        "de": "#2b2b3f",
+        "vers": "#8b1f2f"
+      },
+      "motsCles": [
+        "analyse",
+        "culture",
+        "societe"
+      ],
+      "description": "Un panorama litteraire et culturel pour relier la creation aux grands enjeux de societe.",
+      "backendId": null,
+      "exemplairesDisponibles": 3,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-009",
+      "titre": "Pedagogie Active",
+      "auteur": "Ousmane Fofana",
+      "categorie": "Education",
+      "annee": 2020,
+      "langue": "Francais",
+      "pages": 260,
+      "note": 4.5,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5678-7",
+      "couverture": {
+        "de": "#1f243f",
+        "vers": "#c59b5a"
+      },
+      "motsCles": [
+        "apprentissage",
+        "methodes",
+        "innovation"
+      ],
+      "description": "Des outils concrets pour concevoir des parcours dapprentissage engageants.",
+      "backendId": null,
+      "exemplairesDisponibles": 4,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-010",
+      "titre": "Art & Patrimoine",
+      "auteur": "Sonia Kouassi",
+      "categorie": "Art & Culture",
+      "annee": 2017,
+      "langue": "Francais",
+      "pages": 214,
+      "note": 4,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5679-4",
+      "couverture": {
+        "de": "#3a2b2b",
+        "vers": "#b3543c"
+      },
+      "motsCles": [
+        "heritage",
+        "histoire",
+        "creation"
+      ],
+      "description": "Une immersion visuelle et narrative dans les patrimoines culturels.",
+      "backendId": null,
+      "exemplairesDisponibles": 5,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-011",
+      "titre": "Ethique & Technologie",
+      "auteur": "Lamine Soro",
+      "categorie": "Sciences",
+      "annee": 2024,
+      "langue": "Francais",
+      "pages": 240,
+      "note": 4.6,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5680-0",
+      "couverture": {
+        "de": "#10192f",
+        "vers": "#8b1f2f"
+      },
+      "motsCles": [
+        "ethique",
+        "innovation",
+        "societe"
+      ],
+      "description": "Les impacts humains et sociaux de la technologie, entre opportunites et responsabilites.",
+      "backendId": null,
+      "exemplairesDisponibles": 1,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-012",
+      "titre": "Finance Durable",
+      "auteur": "Aicha Faye",
+      "categorie": "Economie",
+      "annee": 2022,
+      "langue": "Francais",
+      "pages": 276,
+      "note": 4.3,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5681-7",
+      "couverture": {
+        "de": "#1f2f3f",
+        "vers": "#6f9c8f"
+      },
+      "motsCles": [
+        "finance",
+        "durable",
+        "strategie"
+      ],
+      "description": "Un guide pratique pour comprendre la finance verte et ses applications.",
+      "backendId": null,
+      "exemplairesDisponibles": 2,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-013",
+      "titre": "Histoire des Royaumes du Sahel",
+      "auteur": "Abdoulaye Kane",
+      "categorie": "Lettres",
+      "annee": 2018,
+      "langue": "Francais",
+      "pages": 336,
+      "note": 4.4,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5682-4",
+      "couverture": {
+        "de": "#2a3148",
+        "vers": "#8c5a2f"
+      },
+      "motsCles": [
+        "histoire",
+        "afrique",
+        "sahel"
+      ],
+      "description": "Un parcours documente des grands royaumes saheliens et de leurs transformations sociales.",
+      "backendId": null,
+      "exemplairesDisponibles": 3,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-014",
+      "titre": "Entreprendre a Abidjan",
+      "auteur": "Fatou B. Ndiaye",
+      "categorie": "Gestion",
+      "annee": 2024,
+      "langue": "Francais",
+      "pages": 228,
+      "note": 4.6,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5683-1",
+      "couverture": {
+        "de": "#1b2e45",
+        "vers": "#bf7a3d"
+      },
+      "motsCles": [
+        "startup",
+        "entrepreneuriat",
+        "afrique"
+      ],
+      "description": "Methodes pratiques pour lancer et structurer une jeune entreprise en contexte africain.",
+      "backendId": null,
+      "exemplairesDisponibles": 4,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-015",
+      "titre": "Python pour la Data Africaine",
+      "auteur": "Ghislain T. Moukouri",
+      "categorie": "Informatique",
+      "annee": 2025,
+      "langue": "Francais",
+      "pages": 302,
+      "note": 4.7,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5684-8",
+      "couverture": {
+        "de": "#10243f",
+        "vers": "#3b72a3"
+      },
+      "motsCles": [
+        "python",
+        "data",
+        "visualisation"
+      ],
+      "description": "Des jeux de donnees locaux et des exercices concrets pour pratiquer l analyse de donnees.",
+      "backendId": null,
+      "exemplairesDisponibles": 5,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-016",
+      "titre": "Droit Foncier en Afrique de l Ouest",
+      "auteur": "Kouadio N Guessan",
+      "categorie": "Droit",
+      "annee": 2021,
+      "langue": "Francais",
+      "pages": 390,
+      "note": 4.3,
+      "statut": "Limite",
+      "isbn": "978-2-1234-5685-5",
+      "couverture": {
+        "de": "#202a47",
+        "vers": "#8b1f2f"
+      },
+      "motsCles": [
+        "foncier",
+        "juridique",
+        "ouest-africain"
+      ],
+      "description": "Comparaison des cadres juridiques fonciers et des enjeux de securisation des terres.",
+      "backendId": null,
+      "exemplairesDisponibles": 1,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-017",
+      "titre": "Mathematiques Appliquees au Developpement",
+      "auteur": "Moussa Konate",
+      "categorie": "Sciences",
+      "annee": 2019,
+      "langue": "Francais",
+      "pages": 348,
+      "note": 4.2,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5686-2",
+      "couverture": {
+        "de": "#123342",
+        "vers": "#5f8f7a"
+      },
+      "motsCles": [
+        "modelisation",
+        "statistiques",
+        "developpement"
+      ],
+      "description": "Utiliser les modeles mathematiques pour analyser des problemes economiques et sociaux.",
+      "backendId": null,
+      "exemplairesDisponibles": 2,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-018",
+      "titre": "Pedagogie Bilingue en Milieu Rural",
+      "auteur": "Aminata Diomande",
+      "categorie": "Education",
+      "annee": 2020,
+      "langue": "Francais",
+      "pages": 242,
+      "note": 4.5,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5687-9",
+      "couverture": {
+        "de": "#1d2b44",
+        "vers": "#a78a53"
+      },
+      "motsCles": [
+        "ecole",
+        "didactique",
+        "langues"
+      ],
+      "description": "Approches pedagogiques pour combiner langues locales et langue officielle a l ecole.",
+      "backendId": null,
+      "exemplairesDisponibles": 3,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-019",
+      "titre": "Psychologie des Jeunesses Urbaines",
+      "auteur": "Estelle Kouassi",
+      "categorie": "Psychologie",
+      "annee": 2023,
+      "langue": "Francais",
+      "pages": 268,
+      "note": 4.4,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5688-6",
+      "couverture": {
+        "de": "#2f2d4f",
+        "vers": "#b65a7a"
+      },
+      "motsCles": [
+        "jeunesse",
+        "sante mentale",
+        "ville"
+      ],
+      "description": "Analyse des facteurs de stress, de resilience et d engagement chez les etudiants urbains.",
+      "backendId": null,
+      "exemplairesDisponibles": 4,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-020",
+      "titre": "Arts Visuels du Golfe de Guinee",
+      "auteur": "Mireille Ahoua",
+      "categorie": "Art & Culture",
+      "annee": 2022,
+      "langue": "Francais",
+      "pages": 216,
+      "note": 4.1,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5689-3",
+      "couverture": {
+        "de": "#3b2f2b",
+        "vers": "#c18c4a"
+      },
+      "motsCles": [
+        "art",
+        "patrimoine",
+        "creation"
+      ],
+      "description": "Une lecture contemporaine des formes artistiques et des scenes creatives du golfe de Guinee.",
+      "backendId": null,
+      "exemplairesDisponibles": 5,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-021",
+      "titre": "Microfinance et Inclusion Sociale",
+      "auteur": "Rokia Cisse",
+      "categorie": "Economie",
+      "annee": 2019,
+      "langue": "Francais",
+      "pages": 284,
+      "note": 4.3,
+      "statut": "Limite",
+      "isbn": "978-2-1234-5690-9",
+      "couverture": {
+        "de": "#1f2e3f",
+        "vers": "#6e9f84"
+      },
+      "motsCles": [
+        "microfinance",
+        "inclusion",
+        "territoires"
+      ],
+      "description": "Etudes de terrain sur l acces au credit et son impact sur les menages et petites activites.",
+      "backendId": null,
+      "exemplairesDisponibles": 1,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-022",
+      "titre": "Reseaux et Cybersecurite en Afrique",
+      "auteur": "Seydou Ouedraogo",
+      "categorie": "Informatique",
+      "annee": 2024,
+      "langue": "Francais",
+      "pages": 296,
+      "note": 4.6,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5691-6",
+      "couverture": {
+        "de": "#0d1f38",
+        "vers": "#2c5e8f"
+      },
+      "motsCles": [
+        "reseaux",
+        "cybersecurite",
+        "infrastructures"
+      ],
+      "description": "Principes de securite reseau adaptes aux administrations, universites et PME.",
+      "backendId": null,
+      "exemplairesDisponibles": 2,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-023",
+      "titre": "Contentieux Administratif Compare",
+      "auteur": "Linda Yao",
+      "categorie": "Droit",
+      "annee": 2018,
+      "langue": "Francais",
+      "pages": 372,
+      "note": 4,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5692-3",
+      "couverture": {
+        "de": "#1b2742",
+        "vers": "#7f3340"
+      },
+      "motsCles": [
+        "administratif",
+        "etat",
+        "jurisprudence"
+      ],
+      "description": "Comparaison des mecanismes de recours administratif dans plusieurs pays africains.",
+      "backendId": null,
+      "exemplairesDisponibles": 3,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-024",
+      "titre": "Ecologie Tropicale et Biodiversite",
+      "auteur": "Natacha Dibi",
+      "categorie": "Sciences",
+      "annee": 2021,
+      "langue": "Francais",
+      "pages": 332,
+      "note": 4.5,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5693-0",
+      "couverture": {
+        "de": "#1a3540",
+        "vers": "#4f8d65"
+      },
+      "motsCles": [
+        "ecologie",
+        "biodiversite",
+        "climat"
+      ],
+      "description": "Bases scientifiques pour comprendre les ecosystemes tropicaux et leur preservation.",
+      "backendId": null,
+      "exemplairesDisponibles": 4,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-025",
+      "titre": "Romanites Africaines Contemporaines",
+      "auteur": "Jean-Baptiste Mando",
+      "categorie": "Lettres",
+      "annee": 2020,
+      "langue": "Francais",
+      "pages": 254,
+      "note": 4.2,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5694-7",
+      "couverture": {
+        "de": "#332d47",
+        "vers": "#9a4f3a"
+      },
+      "motsCles": [
+        "roman",
+        "litterature",
+        "societe"
+      ],
+      "description": "Parcours critique de romans africains contemporains et de leurs enjeux esthetiques.",
+      "backendId": null,
+      "exemplairesDisponibles": 5,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-026",
+      "titre": "Strategie RH en Entreprise Africaine",
+      "auteur": "Binta Sarr",
+      "categorie": "Gestion",
+      "annee": 2023,
+      "langue": "Francais",
+      "pages": 238,
+      "note": 4.6,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5695-4",
+      "couverture": {
+        "de": "#1a2d4a",
+        "vers": "#9f6b3a"
+      },
+      "motsCles": [
+        "rh",
+        "organisation",
+        "management"
+      ],
+      "description": "Outils concrets pour structurer la fonction RH et accompagner la croissance.",
+      "backendId": null,
+      "exemplairesDisponibles": 1,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-027",
+      "titre": "Didactique des Sciences au Lycee",
+      "auteur": "Therese Kouame",
+      "categorie": "Education",
+      "annee": 2022,
+      "langue": "Francais",
+      "pages": 248,
+      "note": 4.3,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5696-1",
+      "couverture": {
+        "de": "#243256",
+        "vers": "#8d7a4e"
+      },
+      "motsCles": [
+        "enseignement",
+        "sciences",
+        "evaluation"
+      ],
+      "description": "Sequences pedagogiques, activites de laboratoire et methodes d evaluation formative.",
+      "backendId": null,
+      "exemplairesDisponibles": 2,
+      "dureeEmpruntJours": 14
+    },
+    {
+      "id": "uiya-028",
+      "titre": "Cinema Africain et Recits Visuels",
+      "auteur": "Habib M. Traore",
+      "categorie": "Art & Culture",
+      "annee": 2024,
+      "langue": "Francais",
+      "pages": 206,
+      "note": 4.4,
+      "statut": "Disponible",
+      "isbn": "978-2-1234-5697-8",
+      "couverture": {
+        "de": "#2a2838",
+        "vers": "#a56b42"
+      },
+      "motsCles": [
+        "cinema",
+        "image",
+        "culture"
+      ],
+      "description": "Lecture des esthetiques et des narrations du cinema africain contemporain.",
+      "backendId": null,
+      "exemplairesDisponibles": 3,
+      "dureeEmpruntJours": 14
+    }
+  ],
+  "demandes": [
+    {
+      "id": "demo-emp-1",
+      "backendId": null,
+      "titre": "Leadership Strategique",
+      "auteur": "Nadia Kouame",
+      "categorie": "Gestion",
+      "type": "Emprunt",
+      "statut": "En attente",
+      "code": "EMP-27-1001",
+      "creeLe": "2026-03-02T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-05T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-2",
+      "backendId": null,
+      "titre": "Code & Confiance",
+      "auteur": "Mariam Diallo",
+      "categorie": "Informatique",
+      "type": "Emprunt",
+      "statut": "Validee",
+      "code": "EMP-28-1002",
+      "creeLe": "2026-03-01T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-06T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-3",
+      "backendId": null,
+      "titre": "Economie Africaine Moderne",
+      "auteur": "Yao Mensah",
+      "categorie": "Economie",
+      "type": "Emprunt",
+      "statut": "Validee",
+      "code": "EMP-26-1003",
+      "creeLe": "2026-02-28T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-07T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-4",
+      "backendId": null,
+      "titre": "Droit des Affaires",
+      "auteur": "Amelie Kone",
+      "categorie": "Droit",
+      "type": "Emprunt",
+      "statut": "Validee",
+      "code": "EMP-27-1004",
+      "creeLe": "2026-02-27T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-08T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-5",
+      "backendId": null,
+      "titre": "Intelligence des Donnees",
+      "auteur": "Issa Traore",
+      "categorie": "Informatique",
+      "type": "Emprunt",
+      "statut": "Refusee",
+      "code": "EMP-28-1005",
+      "creeLe": "2026-02-26T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-09T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-6",
+      "backendId": null,
+      "titre": "Psychologie de la Motivation",
+      "auteur": "Helene Bamba",
+      "categorie": "Psychologie",
+      "type": "Emprunt",
+      "statut": "En attente",
+      "code": "EMP-26-1006",
+      "creeLe": "2026-02-25T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-10T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-7",
+      "backendId": null,
+      "titre": "Sciences Appliquees",
+      "auteur": "Jean Koffi",
+      "categorie": "Sciences",
+      "type": "Emprunt",
+      "statut": "Validee",
+      "code": "EMP-27-1007",
+      "creeLe": "2026-02-24T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-11T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-8",
+      "backendId": null,
+      "titre": "Lettres & Societes",
+      "auteur": "Clarisse Nguessan",
+      "categorie": "Lettres",
+      "type": "Emprunt",
+      "statut": "Validee",
+      "code": "EMP-28-1008",
+      "creeLe": "2026-02-23T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-12T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-9",
+      "backendId": null,
+      "titre": "Pedagogie Active",
+      "auteur": "Ousmane Fofana",
+      "categorie": "Education",
+      "type": "Emprunt",
+      "statut": "Validee",
+      "code": "EMP-26-1009",
+      "creeLe": "2026-02-22T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-13T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-10",
+      "backendId": null,
+      "titre": "Art & Patrimoine",
+      "auteur": "Sonia Kouassi",
+      "categorie": "Art & Culture",
+      "type": "Emprunt",
+      "statut": "Refusee",
+      "code": "EMP-27-1010",
+      "creeLe": "2026-02-21T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-14T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-11",
+      "backendId": null,
+      "titre": "Ethique & Technologie",
+      "auteur": "Lamine Soro",
+      "categorie": "Sciences",
+      "type": "Emprunt",
+      "statut": "En attente",
+      "code": "EMP-28-1011",
+      "creeLe": "2026-02-20T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-15T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-12",
+      "backendId": null,
+      "titre": "Finance Durable",
+      "auteur": "Aicha Faye",
+      "categorie": "Economie",
+      "type": "Emprunt",
+      "statut": "Validee",
+      "code": "EMP-26-1012",
+      "creeLe": "2026-02-19T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-16T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-13",
+      "backendId": null,
+      "titre": "Histoire des Royaumes du Sahel",
+      "auteur": "Abdoulaye Kane",
+      "categorie": "Lettres",
+      "type": "Emprunt",
+      "statut": "Validee",
+      "code": "EMP-27-1013",
+      "creeLe": "2026-02-18T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-05T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-14",
+      "backendId": null,
+      "titre": "Entreprendre a Abidjan",
+      "auteur": "Fatou B. Ndiaye",
+      "categorie": "Gestion",
+      "type": "Emprunt",
+      "statut": "Validee",
+      "code": "EMP-28-1014",
+      "creeLe": "2026-02-17T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-06T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-15",
+      "backendId": null,
+      "titre": "Python pour la Data Africaine",
+      "auteur": "Ghislain T. Moukouri",
+      "categorie": "Informatique",
+      "type": "Emprunt",
+      "statut": "Refusee",
+      "code": "EMP-26-1015",
+      "creeLe": "2026-02-16T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-07T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-16",
+      "backendId": null,
+      "titre": "Droit Foncier en Afrique de l Ouest",
+      "auteur": "Kouadio N Guessan",
+      "categorie": "Droit",
+      "type": "Emprunt",
+      "statut": "En attente",
+      "code": "EMP-27-1016",
+      "creeLe": "2026-02-15T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-08T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-17",
+      "backendId": null,
+      "titre": "Mathematiques Appliquees au Developpement",
+      "auteur": "Moussa Konate",
+      "categorie": "Sciences",
+      "type": "Emprunt",
+      "statut": "Validee",
+      "code": "EMP-28-1017",
+      "creeLe": "2026-02-14T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-09T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-18",
+      "backendId": null,
+      "titre": "Pedagogie Bilingue en Milieu Rural",
+      "auteur": "Aminata Diomande",
+      "categorie": "Education",
+      "type": "Emprunt",
+      "statut": "Validee",
+      "code": "EMP-26-1018",
+      "creeLe": "2026-02-13T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-10T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-19",
+      "backendId": null,
+      "titre": "Psychologie des Jeunesses Urbaines",
+      "auteur": "Estelle Kouassi",
+      "categorie": "Psychologie",
+      "type": "Emprunt",
+      "statut": "Validee",
+      "code": "EMP-27-1019",
+      "creeLe": "2026-02-12T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-11T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-emp-20",
+      "backendId": null,
+      "titre": "Arts Visuels du Golfe de Guinee",
+      "auteur": "Mireille Ahoua",
+      "categorie": "Art & Culture",
+      "type": "Emprunt",
+      "statut": "Refusee",
+      "code": "EMP-28-1020",
+      "creeLe": "2026-02-11T10:00:00.000Z",
+      "dateRetourPrevue": "2026-03-12T10:00:00.000Z",
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-res-1",
+      "backendId": null,
+      "titre": "Microfinance et Inclusion Sociale",
+      "auteur": "Rokia Cisse",
+      "categorie": "Economie",
+      "type": "Reservation",
+      "statut": "Validee",
+      "code": "RES-27-1001",
+      "creeLe": "2026-03-01T10:00:00.000Z",
+      "dateRetourPrevue": null,
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-res-2",
+      "backendId": null,
+      "titre": "Reseaux et Cybersecurite en Afrique",
+      "auteur": "Seydou Ouedraogo",
+      "categorie": "Informatique",
+      "type": "Reservation",
+      "statut": "En attente",
+      "code": "RES-28-1002",
+      "creeLe": "2026-02-28T10:00:00.000Z",
+      "dateRetourPrevue": null,
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-res-3",
+      "backendId": null,
+      "titre": "Contentieux Administratif Compare",
+      "auteur": "Linda Yao",
+      "categorie": "Droit",
+      "type": "Reservation",
+      "statut": "En attente",
+      "code": "RES-26-1003",
+      "creeLe": "2026-02-27T10:00:00.000Z",
+      "dateRetourPrevue": null,
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-res-4",
+      "backendId": null,
+      "titre": "Ecologie Tropicale et Biodiversite",
+      "auteur": "Natacha Dibi",
+      "categorie": "Sciences",
+      "type": "Reservation",
+      "statut": "En attente",
+      "code": "RES-27-1004",
+      "creeLe": "2026-02-26T10:00:00.000Z",
+      "dateRetourPrevue": null,
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-res-5",
+      "backendId": null,
+      "titre": "Romanites Africaines Contemporaines",
+      "auteur": "Jean-Baptiste Mando",
+      "categorie": "Lettres",
+      "type": "Reservation",
+      "statut": "Validee",
+      "code": "RES-28-1005",
+      "creeLe": "2026-02-25T10:00:00.000Z",
+      "dateRetourPrevue": null,
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-res-6",
+      "backendId": null,
+      "titre": "Strategie RH en Entreprise Africaine",
+      "auteur": "Binta Sarr",
+      "categorie": "Gestion",
+      "type": "Reservation",
+      "statut": "En attente",
+      "code": "RES-26-1006",
+      "creeLe": "2026-02-24T10:00:00.000Z",
+      "dateRetourPrevue": null,
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-res-7",
+      "backendId": null,
+      "titre": "Didactique des Sciences au Lycee",
+      "auteur": "Therese Kouame",
+      "categorie": "Education",
+      "type": "Reservation",
+      "statut": "En attente",
+      "code": "RES-27-1007",
+      "creeLe": "2026-02-23T10:00:00.000Z",
+      "dateRetourPrevue": null,
+      "prolongationDemandee": false,
+      "source": "demo"
+    },
+    {
+      "id": "demo-res-8",
+      "backendId": null,
+      "titre": "Cinema Africain et Recits Visuels",
+      "auteur": "Habib M. Traore",
+      "categorie": "Art & Culture",
+      "type": "Reservation",
+      "statut": "En attente",
+      "code": "RES-28-1008",
+      "creeLe": "2026-02-22T10:00:00.000Z",
+      "dateRetourPrevue": null,
+      "prolongationDemandee": false,
+      "source": "demo"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "demo-notif-1",
+      "titre": "Rappel de retour",
+      "message": "Un emprunt arrive bientot a echeance. Pensez a demander un prolongement.",
+      "creeLe": "2026-03-03T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-2",
+      "titre": "Mise a jour de demande",
+      "message": "Votre demande a ete transmise a l equipe administrative UIYA.",
+      "creeLe": "2026-03-02T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-3",
+      "titre": "Mise a jour de demande",
+      "message": "Votre demande a ete transmise a l equipe administrative UIYA.",
+      "creeLe": "2026-03-01T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-4",
+      "titre": "Rappel de retour",
+      "message": "Un emprunt arrive bientot a echeance. Pensez a demander un prolongement.",
+      "creeLe": "2026-02-28T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-5",
+      "titre": "Mise a jour de demande",
+      "message": "Votre demande a ete transmise a l equipe administrative UIYA.",
+      "creeLe": "2026-02-27T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-6",
+      "titre": "Mise a jour de demande",
+      "message": "Votre demande a ete transmise a l equipe administrative UIYA.",
+      "creeLe": "2026-02-26T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-7",
+      "titre": "Rappel de retour",
+      "message": "Un emprunt arrive bientot a echeance. Pensez a demander un prolongement.",
+      "creeLe": "2026-02-25T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-8",
+      "titre": "Mise a jour de demande",
+      "message": "Votre demande a ete transmise a l equipe administrative UIYA.",
+      "creeLe": "2026-02-24T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-9",
+      "titre": "Mise a jour de demande",
+      "message": "Votre demande a ete transmise a l equipe administrative UIYA.",
+      "creeLe": "2026-02-23T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-10",
+      "titre": "Rappel de retour",
+      "message": "Un emprunt arrive bientot a echeance. Pensez a demander un prolongement.",
+      "creeLe": "2026-02-22T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-11",
+      "titre": "Mise a jour de demande",
+      "message": "Votre demande a ete transmise a l equipe administrative UIYA.",
+      "creeLe": "2026-02-21T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-12",
+      "titre": "Mise a jour de demande",
+      "message": "Votre demande a ete transmise a l equipe administrative UIYA.",
+      "creeLe": "2026-02-20T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-13",
+      "titre": "Rappel de retour",
+      "message": "Un emprunt arrive bientot a echeance. Pensez a demander un prolongement.",
+      "creeLe": "2026-02-19T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-14",
+      "titre": "Mise a jour de demande",
+      "message": "Votre demande a ete transmise a l equipe administrative UIYA.",
+      "creeLe": "2026-02-18T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-15",
+      "titre": "Mise a jour de demande",
+      "message": "Votre demande a ete transmise a l equipe administrative UIYA.",
+      "creeLe": "2026-02-17T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-16",
+      "titre": "Rappel de retour",
+      "message": "Un emprunt arrive bientot a echeance. Pensez a demander un prolongement.",
+      "creeLe": "2026-02-16T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-17",
+      "titre": "Mise a jour de demande",
+      "message": "Votre demande a ete transmise a l equipe administrative UIYA.",
+      "creeLe": "2026-02-15T10:00:00.000Z"
+    },
+    {
+      "id": "demo-notif-18",
+      "titre": "Mise a jour de demande",
+      "message": "Votre demande a ete transmise a l equipe administrative UIYA.",
+      "creeLe": "2026-02-14T10:00:00.000Z"
+    }
+  ],
+  "templates": {
+    "demandeEnregistree": {
+      "titre": "Demande enregistree",
+      "message": "Votre demande {type} a ete creee (mode demo)."
+    },
+    "prolongationEnvoyee": {
+      "titre": "Prolongation envoyee",
+      "message": "Votre demande de prolongation a ete transmise a l administration."
+    },
+    "demandeAnnulee": {
+      "titre": "Demande annulee",
+      "message": "Votre demande {type} ({code}) a ete annulee."
+    },
+    "reservationConfirmee": {
+      "titre": "Reservation confirmee",
+      "message": "Votre reservation ({code}) a ete confirmee."
+    }
+  }
+}

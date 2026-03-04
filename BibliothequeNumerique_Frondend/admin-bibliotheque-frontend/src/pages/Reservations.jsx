@@ -16,11 +16,12 @@ function toISODateString(value) {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-function weekDays() {
+function weekDays(anchorDate = new Date()) {
   const out = [];
+  const base = new Date(anchorDate);
   for (let i = 6; i >= 0; i -= 1) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
+    const d = new Date(base);
+    d.setDate(base.getDate() - i);
     out.push(d);
   }
   return out;
@@ -79,18 +80,31 @@ export default function Reservations() {
     { titre: "Expirées", valeur: stats.expirees, couleur: "gris", icone: "bi-x-circle" }
   ]), [stats]);
 
+  const ancreSemaine = useMemo(() => {
+    const timestamps = [];
+    reservations.forEach((r) => {
+      const raw = r.date || r.dateReservation || r.created_at || r.createdAt;
+      const ts = raw ? new Date(raw).getTime() : NaN;
+      if (!Number.isNaN(ts)) timestamps.push(ts);
+    });
+    if (!timestamps.length) return new Date();
+    return new Date(Math.max(...timestamps));
+  }, [reservations]);
+
   const reservationsParSemaine = useMemo(() => {
-    const days = weekDays();
+    const days = weekDays(ancreSemaine);
     const map = new Map(days.map((d) => [toISODateString(d), 0]));
     reservations.forEach((r) => {
-      const key = toISODateString(r.date);
+      const key = toISODateString(r.date || r.dateReservation || r.created_at || r.createdAt);
       if (map.has(key)) map.set(key, (map.get(key) || 0) + 1);
     });
     return days.map((d) => ({
       jour: d.toLocaleDateString("fr-FR", { weekday: "short" }),
       valeur: map.get(toISODateString(d)) || 0
     }));
-  }, [reservations]);
+  }, [reservations, ancreSemaine]);
+
+  const reservationsParSemaineAffichees = reservationsParSemaine;
 
   const topLivres = useMemo(() => {
     const counts = new Map();
@@ -99,15 +113,20 @@ export default function Reservations() {
       counts.set(titre, (counts.get(titre) || 0) + 1);
     });
     return Array.from(counts.entries())
-      .map(([titre, nombre], idx) => ({
+      .map(([titre, nombre]) => {
+        const livre = (livres || []).find(
+          (item) => String(item.titre || "").toLowerCase() === String(titre || "").toLowerCase()
+        );
+        return {
         titre,
         nombre,
         livreId: livreByTitre.get(String(titre || "").toLowerCase()) || null,
-        image: `https://picsum.photos/seed/res${idx}/60/60`
-      }))
+        image: livre?.couverture || livre?.image || null
+        };
+      })
       .sort((a, b) => b.nombre - a.nombre)
       .slice(0, 4);
-  }, [reservations, livreByTitre]);
+  }, [reservations, livreByTitre, livres]);
 
   const alertes = useMemo(() => {
     const items = [];
@@ -168,7 +187,7 @@ export default function Reservations() {
   }, [reservations, livreByTitre, utilisateurByEmail]);
 
   const maxTop = Math.max(1, ...topLivres.map((x) => x.nombre));
-  const maxGraph = Math.max(1, ...reservationsParSemaine.map((x) => x.valeur));
+  const maxGraph = Math.max(1, ...reservationsParSemaineAffichees.map((x) => x.valeur));
 
   return (
     <div className="res res-nouveau">
@@ -211,7 +230,7 @@ export default function Reservations() {
             <div className="res-panel-sous">Tendance globale</div>
           </div>
           <div className="res-graph">
-            {reservationsParSemaine.map((p, idx) => {
+            {reservationsParSemaineAffichees.map((p, idx) => {
               const hauteur = maxGraph === 0 ? 0 : Math.round((p.valeur / maxGraph) * 100);
               return (
                 <div key={idx} className="res-graph-col">
@@ -319,7 +338,12 @@ export default function Reservations() {
                   <div className="res-activite-moment">{x.moment}</div>
                 </div>
 
-                <button className="res-btn-icone" type="button" title="Options">
+                <button
+                  className="res-btn-icone"
+                  type="button"
+                  title="Gérer les réservations"
+                  onClick={() => navigation("/reservations/gestion")}
+                >
                   <i className="bi bi-three-dots" />
                 </button>
               </div>

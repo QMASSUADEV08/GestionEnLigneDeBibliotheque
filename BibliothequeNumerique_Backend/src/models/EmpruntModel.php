@@ -23,13 +23,13 @@ class EmpruntModel {
         'id' => (int)$e['user_id'],
         'nom' => $e['user_nom'],
         'email' => $e['user_email'],
-        'photo' => $e['user_photo'] ?? "https://i.pravatar.cc/80?img=" . ((int)$e['user_id'] % 70 + 1)
+        'photo' => $e['user_photo'] ?? null
       ] : null;
       $l = $e['livre_id'] ? [
         'id' => (int)$e['livre_id'],
         'titre' => $e['livre_titre'],
         'categorie' => $e['livre_categorie'],
-        'image' => $e['livre_couverture'] ?? "https://picsum.photos/seed/livre" . $e['livre_id'] . "/60/60"
+        'image' => $e['livre_couverture'] ?? null
       ] : null;
       $out[] = [
         'id' => $e['id'],
@@ -73,13 +73,13 @@ class EmpruntModel {
         'id' => (int)$e['user_id'],
         'nom' => $e['user_nom'],
         'email' => $e['user_email'],
-        'photo' => $e['user_photo'] ?? "https://i.pravatar.cc/80?img=" . ((int)$e['user_id'] % 70 + 1)
+        'photo' => $e['user_photo'] ?? null
       ] : null;
       $l = $e['livre_id'] ? [
         'id' => (int)$e['livre_id'],
         'titre' => $e['livre_titre'],
         'categorie' => $e['livre_categorie'],
-        'image' => $e['livre_couverture'] ?? "https://picsum.photos/seed/livre" . $e['livre_id'] . "/60/60"
+        'image' => $e['livre_couverture'] ?? null
       ] : null;
       $out[] = [
         'id' => $e['id'],

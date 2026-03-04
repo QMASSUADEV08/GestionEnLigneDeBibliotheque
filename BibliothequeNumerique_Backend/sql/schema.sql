@@ -100,6 +100,8 @@ CREATE TABLE IF NOT EXISTS notifications (
   sujet VARCHAR(120) NOT NULL,
   message TEXT NOT NULL,
   statut VARCHAR(20) NOT NULL DEFAULT 'cree',
+  lu TINYINT(1) NOT NULL DEFAULT 0,
+  lu_at DATETIME NULL,
   last_error TEXT NULL,
   created_at DATETIME NOT NULL,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE

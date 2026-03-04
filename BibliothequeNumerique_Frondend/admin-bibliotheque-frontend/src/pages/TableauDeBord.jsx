@@ -27,11 +27,12 @@ function toISODateString(value) {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-function weekDays() {
+function weekDays(anchorDate = new Date()) {
   const out = [];
+  const base = new Date(anchorDate);
   for (let i = 6; i >= 0; i -= 1) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
+    const d = new Date(base);
+    d.setDate(base.getDate() - i);
     out.push(d);
   }
   return out;
@@ -108,11 +109,27 @@ export default function TableauDeBord() {
     ];
   }, [livresData, utilisateursData, empruntsData, reservationsData]);
 
+  const ancreCourbes = useMemo(() => {
+    const timestamps = [];
+    empruntsData.forEach((e) => {
+      const raw = e.dateEmprunt || e.dateDemande || e.created_at || e.createdAt;
+      const ts = raw ? new Date(raw).getTime() : NaN;
+      if (!Number.isNaN(ts)) timestamps.push(ts);
+    });
+    reservationsData.forEach((r) => {
+      const raw = r.date || r.dateReservation || r.created_at || r.createdAt;
+      const ts = raw ? new Date(raw).getTime() : NaN;
+      if (!Number.isNaN(ts)) timestamps.push(ts);
+    });
+    if (!timestamps.length) return new Date();
+    return new Date(Math.max(...timestamps));
+  }, [empruntsData, reservationsData]);
+
   const graphiqueEmprunts = useMemo(() => {
-    const days = weekDays();
+    const days = weekDays(ancreCourbes);
     const map = new Map(days.map((d) => [toISODateString(d), 0]));
     empruntsData.forEach((e) => {
-      const key = toISODateString(e.dateEmprunt);
+      const key = toISODateString(e.dateEmprunt || e.dateDemande || e.created_at || e.createdAt);
       if (map.has(key)) map.set(key, (map.get(key) || 0) + 1);
     });
     return {
@@ -120,7 +137,20 @@ export default function TableauDeBord() {
       valeurs: days.map((d) => map.get(toISODateString(d)) || 0),
       libelle: "Emprunts"
     };
-  }, [empruntsData]);
+  }, [empruntsData, ancreCourbes]);
+
+  const graphiqueReservations = useMemo(() => {
+    const days = weekDays(ancreCourbes);
+    const map = new Map(days.map((d) => [toISODateString(d), 0]));
+    reservationsData.forEach((r) => {
+      const key = toISODateString(r.date || r.dateReservation || r.created_at || r.createdAt);
+      if (map.has(key)) map.set(key, (map.get(key) || 0) + 1);
+    });
+    return {
+      valeurs: days.map((d) => map.get(toISODateString(d)) || 0),
+      libelle: "Réservations"
+    };
+  }, [reservationsData, ancreCourbes]);
 
   const topLivres = useMemo(() => {
     const counts = new Map();
@@ -220,23 +250,77 @@ export default function TableauDeBord() {
         data: graphiqueEmprunts.valeurs,
         tension: 0.35,
         fill: true,
-        borderWidth: 2,
+        borderWidth: 2.2,
         borderColor: "#d62828",
-        backgroundColor: "rgba(214, 40, 40, 0.18)",
+        backgroundColor: (context) => {
+          const chart = context.chart;
+          const { ctx, chartArea } = chart;
+          if (!chartArea) return "rgba(214, 40, 40, 0.16)";
+          const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+          gradient.addColorStop(0, "rgba(214, 40, 40, 0.26)");
+          gradient.addColorStop(1, "rgba(214, 40, 40, 0.02)");
+          return gradient;
+        },
         pointBackgroundColor: "#d62828",
-        pointBorderColor: "#d62828"
+        pointBorderColor: "#ffffff",
+        pointBorderWidth: 1.5,
+        pointRadius: 3,
+        pointHoverRadius: 5
+      },
+      {
+        label: graphiqueReservations.libelle,
+        data: graphiqueReservations.valeurs,
+        tension: 0.35,
+        fill: false,
+        borderWidth: 2.2,
+        borderColor: "#1d4ed8",
+        pointBackgroundColor: "#1d4ed8",
+        pointBorderColor: "#ffffff",
+        pointBorderWidth: 1.5,
+        pointRadius: 3,
+        pointHoverRadius: 5
       }
     ]
   };
 
   const optionsGraphe = {
     responsive: true,
+    maintainAspectRatio: false,
+    interaction: {
+      mode: "index",
+      intersect: false
+    },
     plugins: {
-      legend: { display: false }
+      legend: {
+        display: true,
+        position: "top",
+        labels: {
+          usePointStyle: true,
+          boxWidth: 8,
+          color: "#374151",
+          font: {
+            weight: 700
+          }
+        }
+      },
+      tooltip: {
+        backgroundColor: "rgba(17, 24, 39, 0.92)",
+        titleColor: "#f9fafb",
+        bodyColor: "#f3f4f6",
+        padding: 10,
+        displayColors: true
+      }
     },
     scales: {
-      x: { grid: { display: false } },
-      y: { grid: { color: "rgba(17, 24, 39, 0.06)" }, ticks: { precision: 0 } }
+      x: {
+        grid: { display: false },
+        ticks: { color: "#6b7280", font: { weight: 600 } }
+      },
+      y: {
+        beginAtZero: true,
+        grid: { color: "rgba(17, 24, 39, 0.08)" },
+        ticks: { precision: 0, color: "#6b7280", font: { weight: 600 }, stepSize: 1 }
+      }
     }
   };
 
@@ -322,7 +406,13 @@ export default function TableauDeBord() {
         <div className="tdb-bloc">
           <div className="tdb-bloc-entete">
             <div className="tdb-bloc-titre">Alertes</div>
-            <button className="tdb-btn-icone" type="button" aria-label="options">
+            <button
+              className="tdb-btn-icone"
+              type="button"
+              aria-label="options"
+              onClick={() => navigate("/inventaire")}
+              title="Voir l'inventaire"
+            >
               <i className="bi bi-three-dots" />
             </button>
           </div>
@@ -345,7 +435,13 @@ export default function TableauDeBord() {
         <div className="tdb-bloc">
           <div className="tdb-bloc-entete">
             <div className="tdb-bloc-titre">Activités récentes</div>
-            <button className="tdb-btn-icone" type="button" aria-label="options">
+            <button
+              className="tdb-btn-icone"
+              type="button"
+              aria-label="options"
+              onClick={() => navigate("/emprunts/gestion")}
+              title="Voir la gestion des emprunts"
+            >
               <i className="bi bi-three-dots" />
             </button>
           </div>

@@ -1,4 +1,4 @@
-{
+ï»¿{
     "categories":  [
                        {
                            "id":  1,
@@ -16,14 +16,14 @@
     "inventaire":  {
                        "statut":  "Brouillon",
                        "categorieId":  1,
-                       "date":  "20 Fév 2026",
-                       "admin":  "Kouassi Jean",
+                       "date":  "20 FÃ©v 2026",
+                       "admin":  "Koffi Kouassi",
                        "lignes":  [
                                       {
                                           "idLivre":  1,
                                           "titre":  "Python Programming",
                                           "auteur":  "J. Doe",
-                                          "photo":  "https://i.pravatar.cc/80?img=12",
+                                          "photo":  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&h=80&q=80",
                                           "stockSysteme":  12,
                                           "stockPhysique":  14,
                                           "note":  "",
@@ -34,10 +34,10 @@
                                           "idLivre":  2,
                                           "titre":  "React for Beginners",
                                           "auteur":  "A. Smith",
-                                          "photo":  "https://i.pravatar.cc/80?img=28",
+                                          "photo":  "https://images.unsplash.com/photo-1542204625-de293a0f44d5?auto=format&fit=crop&w=80&h=80&q=80",
                                           "stockSysteme":  8,
                                           "stockPhysique":  6,
-                                          "note":  "2 exemplaires abîmés",
+                                          "note":  "2 exemplaires abÃ®mÃ©s",
                                           "categorieId":  1,
                                           "valide":  false
                                       },
@@ -45,7 +45,7 @@
                                           "idLivre":  3,
                                           "titre":  "Clean Code",
                                           "auteur":  "R. Martin",
-                                          "photo":  "https://i.pravatar.cc/80?img=33",
+                                          "photo":  "https://images.unsplash.com/photo-1546961329-78bef0414d7c?auto=format&fit=crop&w=80&h=80&q=80",
                                           "stockSysteme":  5,
                                           "stockPhysique":  5,
                                           "note":  "",
@@ -54,9 +54,9 @@
                                       },
                                       {
                                           "idLivre":  4,
-                                          "titre":  "Laravel Avancé",
-                                          "auteur":  "M. Traoré",
-                                          "photo":  "https://i.pravatar.cc/80?img=45",
+                                          "titre":  "Laravel AvancÃ©",
+                                          "auteur":  "M. TraorÃ©",
+                                          "photo":  "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=80&h=80&q=80",
                                           "stockSysteme":  3,
                                           "stockPhysique":  2,
                                           "note":  "1 perdu",
@@ -66,3 +66,4 @@
                                   ]
                    }
 }
+

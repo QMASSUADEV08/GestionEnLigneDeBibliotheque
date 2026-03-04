@@ -1,5 +1,4 @@
 import '../../styles/components/livres/BarreFiltres.css'
-import { categories } from '../../data/livres'
 
 export const BarreFiltres = ({
   recherche,
@@ -8,7 +7,8 @@ export const BarreFiltres = ({
   setCategorie,
   statut,
   setStatut,
-  nbResultats
+  nbResultats,
+  categories = []
 }) => {
   const reinitialiser = () => {
     setRecherche('')

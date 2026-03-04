@@ -173,6 +173,7 @@
 .tdb-graphe-zone{
   width:100%;
   height:240px;
+  min-height: 220px;
 }
 
 /* top livres */
@@ -313,6 +314,11 @@
 
   .tdb-bloc {
     padding: 12px;
+  }
+
+  .tdb-graphe-zone {
+    height: 210px;
+    min-height: 210px;
   }
 
   .tdb-top-ligne {

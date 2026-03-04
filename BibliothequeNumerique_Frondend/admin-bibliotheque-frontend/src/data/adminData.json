@@ -1,8 +1,8 @@
 {
   "admin": {
-    "name": "Kouassi Jean",
+    "name": "Koffi Kouassi",
     "role": "Administrateur",
-    "photo": "https://i.pravatar.cc/100"
+    "photo": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&h=100&q=80"
   },
   "menu": [
     { "name": "Tableau de bord", "icon": "bi-speedometer2", "path": "/" },
@@ -15,3 +15,4 @@
     { "name": "Paramètres", "icon": "bi-gear", "path": "/parametres" }
   ]
 }
+

@@ -132,6 +132,12 @@ export default function Connexion() {
     }
   }
 
+  function ouvrirConnexionSociale(provider) {
+    setErreur("");
+    setResetInfo("");
+    push(`Connexion ${provider} bientôt disponible.`, "info");
+  }
+
   return (
     <div className="connexion-page">
       <div className={`conteneur ${inscriptionActive ? "actif" : ""}`}>
@@ -255,10 +261,20 @@ export default function Connexion() {
           <div className="social-zone">
             <div className="social-titre">Inscription rapide</div>
             <div className="social-actions">
-              <button type="button" className="social-btn" title="Google">
+              <button
+                type="button"
+                className="social-btn"
+                title="Google"
+                onClick={() => ouvrirConnexionSociale("Google")}
+              >
                 <i className="bi bi-google" />
               </button>
-              <button type="button" className="social-btn" title="Réseau social">
+              <button
+                type="button"
+                className="social-btn"
+                title="Facebook"
+                onClick={() => ouvrirConnexionSociale("Facebook")}
+              >
                 <i className="bi bi-facebook" />
               </button>
             </div>

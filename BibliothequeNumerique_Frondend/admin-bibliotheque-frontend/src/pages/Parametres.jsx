@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { mockParametres } from "../services/mockData";
 import "../styles/parametres.css";
 import { resetAllData } from "../services/resetAllData";
@@ -9,8 +9,26 @@ import { useDataStore } from "../context/DataContext";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const DEFAULT_NOTIFICATION_TEMPLATES = {
+  empruntDemandeSujet: "Demande d emprunt enregistree",
+  empruntDemandeMessage: "Votre demande d emprunt est enregistree. Code de retrait: {code_retrait}.",
+  empruntAnnuleSujet: "Demande d emprunt annulee",
+  empruntAnnuleMessage: "Votre demande d emprunt a ete annulee. Code de retrait: {code_retrait}.",
+  empruntValideSujet: "Emprunt valide",
+  empruntValideMessage: "Votre emprunt est valide. Code de retrait: {code_retrait}. Retour prevu: {retour_prevu}.",
+  retourConfirmeSujet: "Retour confirme",
+  retourConfirmeMessage: "Le retour de votre emprunt a ete confirme.",
+  reservationCreeeSujet: "Reservation enregistree",
+  reservationCreeeMessage: "Votre reservation est enregistree.",
+  reservationDisponibleSujet: "Livre disponible",
+  reservationDisponibleMessage: "Votre reservation est disponible.",
+  reservationConfirmeeSujet: "Reservation confirmee",
+  reservationConfirmeeMessage: "Votre reservation est confirmee.",
+  reservationAnnuleeSujet: "Reservation annulee",
+  reservationAnnuleeMessage: "Votre reservation a ete annulee.",
+  reservationExpireeSujet: "Reservation expiree",
+  reservationExpireeMessage: "Votre reservation a expire.",
   rappelAvantRetourJ3Sujet: "Rappel retour J-3",
-  rappelAvantRetourJ3Message: "Bonjour {nom}, votre retour du livre \"{titre}\" est prevu dans 3 jours ({retour_prevu}).",
+  rappelAvantRetourJ3Message: "Bonjour {nom}, votre retour du livre \"{titre}\" est prevu dans 3 jours ({retour_prevu}). Vous pouvez encore demander un prolongement avant la date limite.",
   rappelAvantRetourSujet: "Rappel retour",
   rappelAvantRetourMessage: "Bonjour {nom}, votre retour du livre \"{titre}\" est prevu demain ({retour_prevu}).",
   rappelJourRetourSujet: "Rappel retour aujourd'hui",
@@ -18,9 +36,7 @@ const DEFAULT_NOTIFICATION_TEMPLATES = {
   rappelRetardJ1Sujet: "Penalite retard J+1",
   rappelRetardJ1Message: "Bonjour {nom}, votre emprunt \"{titre}\" est en retard de {jours_retard} jour. Des penalites peuvent s'appliquer. Retour prevu: {retour_prevu}.",
   reservationRappelExpirationSujet: "Rappel reservation - expiration proche",
-  reservationRappelExpirationMessage: "Bonjour {nom}, votre reservation du livre \"{titre}\" expire le {expiration}.",
-  reservationExpireeSujet: "Reservation expiree",
-  reservationExpireeMessage: "Bonjour {nom}, votre reservation du livre \"{titre}\" a expire."
+  reservationRappelExpirationMessage: "Bonjour {nom}, votre reservation du livre \"{titre}\" expire le {expiration}."
 };
 const DEFAULT_MAIL_CONFIG = {
   enabled: false,
@@ -36,6 +52,62 @@ const DEFAULT_MAIL_CONFIG = {
 };
 
 const REMINDER_TEMPLATE_FIELDS = [
+  {
+    key: "empruntDemande",
+    titre: "Demande d'emprunt creee",
+    sujet: "empruntDemandeSujet",
+    message: "empruntDemandeMessage",
+    icone: "bi-bookmark-check"
+  },
+  {
+    key: "empruntAnnule",
+    titre: "Demande d'emprunt annulee",
+    sujet: "empruntAnnuleSujet",
+    message: "empruntAnnuleMessage",
+    icone: "bi-x-circle"
+  },
+  {
+    key: "empruntValide",
+    titre: "Emprunt valide",
+    sujet: "empruntValideSujet",
+    message: "empruntValideMessage",
+    icone: "bi-patch-check"
+  },
+  {
+    key: "retourConfirme",
+    titre: "Retour confirme",
+    sujet: "retourConfirmeSujet",
+    message: "retourConfirmeMessage",
+    icone: "bi-arrow-counterclockwise"
+  },
+  {
+    key: "reservationCreee",
+    titre: "Reservation creee",
+    sujet: "reservationCreeeSujet",
+    message: "reservationCreeeMessage",
+    icone: "bi-calendar-plus"
+  },
+  {
+    key: "reservationDisponible",
+    titre: "Reservation disponible",
+    sujet: "reservationDisponibleSujet",
+    message: "reservationDisponibleMessage",
+    icone: "bi-bell"
+  },
+  {
+    key: "reservationConfirmee",
+    titre: "Reservation confirmee",
+    sujet: "reservationConfirmeeSujet",
+    message: "reservationConfirmeeMessage",
+    icone: "bi-check2-circle"
+  },
+  {
+    key: "reservationAnnulee",
+    titre: "Reservation annulee",
+    sujet: "reservationAnnuleeSujet",
+    message: "reservationAnnuleeMessage",
+    icone: "bi-slash-circle"
+  },
   {
     key: "rappelAvantRetourJ3",
     titre: "Rappel 3 jours avant retour",
@@ -79,6 +151,17 @@ const REMINDER_TEMPLATE_FIELDS = [
     icone: "bi-hourglass-split"
   }
 ];
+const SIMPLE_TEMPLATE_KEYS = [
+  "reservationDisponible",
+  "reservationConfirmee",
+  "reservationAnnulee",
+  "empruntDemande",
+  "empruntAnnule",
+  "empruntValide",
+  "rappelAvantRetourJ3",
+  "rappelAvantRetour",
+  "rappelRetardJ1"
+];
 
 function ensureNotificationConfig(input) {
   const base = input || {};
@@ -106,6 +189,10 @@ function ensureMailConfig(input) {
     ...DEFAULT_MAIL_CONFIG,
     ...base
   };
+}
+
+function emailValideSimple(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || "").trim());
 }
 
 export default function Parametres() {
@@ -146,6 +233,8 @@ export default function Parametres() {
   });
   const [mailAdvancedOpen, setMailAdvancedOpen] = useState(false);
   const [mailTestState, setMailTestState] = useState({ running: false, last: null });
+  const [templateOuvert, setTemplateOuvert] = useState(null);
+  const [journalOuvert, setJournalOuvert] = useState(false);
 
   const [modePhoto, setModePhoto] = useState("url");
   const [photoFichier, setPhotoFichier] = useState(null);
@@ -166,6 +255,8 @@ export default function Parametres() {
   const [notifCanal, setNotifCanal] = useState("tous");
   const [notifLimit, setNotifLimit] = useState(20);
   const [notifErreursOnly, setNotifErreursOnly] = useState(false);
+  const contenuRef = useRef(null);
+  const notifTopRef = useRef(null);
   const { push } = useToast();
   const { logout, setUser } = useAuth();
   const navigate = useNavigate();
@@ -178,8 +269,36 @@ export default function Parametres() {
     const onglet = p.get("onglet");
     if (!onglet) return;
     const existe = onglets.some((o) => o.cle === onglet);
-    if (existe) queueMicrotask(() => setOngletActif(onglet));
+    if (!existe) return;
+    const timer = window.setTimeout(() => setOngletActif(onglet), 0);
+    return () => window.clearTimeout(timer);
   }, [location.search, onglets]);
+
+  const chargerJournalNotifications = useCallback((limit = notifLimit) => {
+    if (demoMode) return;
+    setNotifChargement(true);
+    api.getNotifications({ limit })
+      .then((res) => {
+        setListeNotifications(Array.isArray(res) ? res : []);
+      })
+      .catch(() => {
+        setListeNotifications([]);
+      })
+      .finally(() => setNotifChargement(false));
+  }, [demoMode, notifLimit]);
+
+  function ouvrirOnglet(cle) {
+    setOngletActif(cle);
+    if (cle === "notifications" && !demoMode) setNotifChargement(true);
+    requestAnimationFrame(() => {
+      const scroller = document.querySelector(".main-content");
+      if (scroller && typeof scroller.scrollTo === "function") {
+        scroller.scrollTo({ top: 0, behavior: "auto" });
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+      contenuRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+    });
+  }
 
   function afficherMessage(texte) {
     setMessage(texte);
@@ -301,14 +420,16 @@ export default function Parametres() {
 
   async function envoyerMailTest() {
     if (mailTestState.running) return;
-    if (!mailTest.to.trim()) {
-      setMailTestState({ running: false, last: "Saisissez une adresse destinataire." });
-      push("Saisissez une adresse email destinataire.", "warn");
-      return;
-    }
     if (demoMode) {
       setMailTestState({ running: false, last: "Indisponible en mode démonstration." });
       push("Indisponible en mode démonstration.", "warn");
+      return;
+    }
+    if (!mailValidation.ok) {
+      const info = mailValidation.manquants.slice(0, 3).join(", ");
+      const msg = `Configuration mail incomplète: ${info}.`;
+      setMailTestState({ running: false, last: msg });
+      push(msg, "warn");
       return;
     }
     setMailTestState({ running: true, last: "Test SMTP en cours..." });
@@ -494,17 +615,35 @@ export default function Parametres() {
   }, [demoMode, setSettingsStore, setUser]);
 
   useEffect(() => {
-    if (ongletActif !== "notifications" || demoMode) return;
-    queueMicrotask(() => setNotifChargement(true));
-    api.getNotifications({ limit: notifLimit })
-      .then((res) => {
-        setListeNotifications(Array.isArray(res) ? res : []);
-      })
-      .catch(() => {
-        setListeNotifications([]);
-      })
-      .finally(() => setNotifChargement(false));
-  }, [ongletActif, demoMode, notifLimit]);
+    if (ongletActif !== "notifications" || demoMode || !journalOuvert) return;
+    const timer = window.setTimeout(() => {
+      chargerJournalNotifications(notifLimit);
+      requestAnimationFrame(() => {
+        notifTopRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+      });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [ongletActif, demoMode, notifLimit, chargerJournalNotifications, journalOuvert]);
+
+  useEffect(() => {
+    if (ongletActif !== "notifications") return;
+    const forceTop = () => {
+      const scroller = document.querySelector(".main-content");
+      if (scroller && typeof scroller.scrollTo === "function") {
+        scroller.scrollTo({ top: 0, behavior: "auto" });
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      notifTopRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+    };
+    const t1 = window.setTimeout(forceTop, 0);
+    const t2 = window.setTimeout(forceTop, 90);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [ongletActif]);
 
   const notificationsFiltrees = (() => {
     let items = [...listeNotifications];
@@ -528,6 +667,22 @@ export default function Parametres() {
     }
     return items;
   })();
+  const templatesAffiches = useMemo(
+    () => REMINDER_TEMPLATE_FIELDS.filter((item) => SIMPLE_TEMPLATE_KEYS.includes(item.key)),
+    []
+  );
+  const mailValidation = useMemo(() => {
+    const manquants = [];
+    if (!mailConfig.enabled) manquants.push("Activer l'envoi email");
+    if (!emailValideSimple(mailConfig.from)) manquants.push("Adresse expéditeur valide");
+    if (!String(mailConfig.from_name || "").trim()) manquants.push("Nom expéditeur");
+    if (!String(mailConfig.host || "").trim()) manquants.push("Serveur SMTP");
+    if (!(Number(mailConfig.port) > 0)) manquants.push("Port SMTP");
+    if (!String(mailConfig.username || "").trim()) manquants.push("Utilisateur SMTP");
+    if (!String(mailConfig.password || "").trim()) manquants.push("Mot de passe SMTP");
+    if (!emailValideSimple(mailTest.to)) manquants.push("Email destinataire valide");
+    return { ok: manquants.length === 0, manquants };
+  }, [mailConfig, mailTest.to]);
 
   return (
     <div className="parametres">
@@ -556,7 +711,7 @@ export default function Parametres() {
               key={o.cle}
               type="button"
               className={`parametres-menu-item ${ongletActif === o.cle ? "actif" : ""}`}
-              onClick={() => setOngletActif(o.cle)}
+              onClick={() => ouvrirOnglet(o.cle)}
             >
               <i className={`bi ${o.icone}`} />
               {o.libelle}
@@ -564,7 +719,7 @@ export default function Parametres() {
           ))}
         </div>
 
-        <div className="parametres-contenu">
+        <div className="parametres-contenu" ref={contenuRef}>
           {ongletActif === "profil" && (
             <>
               <div className="carte-premium">
@@ -938,7 +1093,7 @@ export default function Parametres() {
 
           {ongletActif === "notifications" && (
             <>
-              <div className="carte-premium">
+              <div className="carte-premium" ref={notifTopRef}>
                 <h3 className="carte-titre">
                   <i className="bi bi-bell" /> Notifications
                 </h3>
@@ -960,6 +1115,12 @@ export default function Parametres() {
                   <i className="bi bi-rocket-takeoff" /> Actions admin (emails)
                 </h3>
                 <p className="aide">Version simple pour usage local (XAMPP): activez l'envoi puis testez avec une adresse mail.</p>
+                <p className="aide" style={{ marginTop: 6 }}>
+                  État SMTP: <strong>{mailValidation.ok ? "Configuration prête" : "Configuration incomplète"}</strong>
+                </p>
+                {!mailValidation.ok ? (
+                  <p className="aide">Champs à compléter: {mailValidation.manquants.join(", ")}.</p>
+                ) : null}
                 <div className="separateur" />
                 <div className="switch-ligne">
                   <div className="switch-texte">
@@ -1082,7 +1243,7 @@ export default function Parametres() {
                     type="button"
                     className="btn-premium"
                     onClick={envoyerMailTest}
-                    disabled={mailTestState.running}
+                    disabled={mailTestState.running || !mailValidation.ok}
                   >
                     <i className="bi bi-envelope-check" />
                     {mailTestState.running ? "Test en cours..." : "Tester SMTP"}
@@ -1095,126 +1256,151 @@ export default function Parametres() {
                   <p className="aide" style={{ marginTop: 8 }}>{mailTestState.last}</p>
                 ) : null}
                 <p className="aide" style={{ marginTop: 8 }}>
-                  En local XAMPP, configurez un vrai SMTP (Gmail/Outlook/Mailtrap), puis cliquez sur Enregistrer avant Tester SMTP.
+                  En local XAMPP, configurez un vrai SMTP (Gmail/Outlook/Mailtrap). Le test sauvegarde automatiquement la configuration mail avant envoi.
                 </p>
               </div>
 
               <div className="carte-premium">
                 <h3 className="carte-titre">
-                  <i className="bi bi-chat-left-text" /> Modeles de messages de rappel
+                  <i className="bi bi-chat-left-text" /> Modeles de messages de notification
                 </h3>
                 <p className="aide">
-                  Variables disponibles: <code>{"{nom}"}</code>, <code>{"{titre}"}</code>, <code>{"{retour_prevu}"}</code>, <code>{"{jours_retard}"}</code>, <code>{"{expiration}"}</code>.
+                  Variables disponibles: <code>{"{nom}"}</code>, <code>{"{titre}"}</code>, <code>{"{retour_prevu}"}</code>, <code>{"{jours_retard}"}</code>, <code>{"{expiration}"}</code>, <code>{"{code_retrait}"}</code>.
                 </p>
+                <p className="aide">Affichage simplifie pour bibliothecaire (messages essentiels uniquement).</p>
                 <div className="notif-templates">
-                  {REMINDER_TEMPLATE_FIELDS.map((item) => (
+                  {templatesAffiches.map((item) => (
                     <div key={item.key} className="notif-template-item">
-                      <div className="notif-template-head">
-                        <div className="notif-template-title">
-                          <i className={`bi ${item.icone}`} />
-                          <span>{item.titre}</span>
+                      <button
+                        type="button"
+                        className="notif-template-toggle"
+                        onClick={() => setTemplateOuvert((prev) => (prev === item.key ? null : item.key))}
+                      >
+                        <div className="notif-template-head">
+                          <div className="notif-template-title">
+                            <i className={`bi ${item.icone}`} />
+                            <span>{item.titre}</span>
+                          </div>
+                          <i className={`bi ${templateOuvert === item.key ? "bi-chevron-up" : "bi-chevron-down"}`} />
                         </div>
-                      </div>
-                      <div className="champ">
-                        <label>Sujet</label>
-                        <input
-                          value={notifications.templates?.[item.sujet] || ""}
-                          onChange={(e) => setTemplateField(item.sujet, e.target.value)}
-                        />
-                      </div>
-                      <div className="champ">
-                        <label>Message</label>
-                        <textarea
-                          className="p-textarea"
-                          rows={3}
-                          value={notifications.templates?.[item.message] || ""}
-                          onChange={(e) => setTemplateField(item.message, e.target.value)}
-                        />
-                      </div>
+                      </button>
+                      {templateOuvert === item.key ? (
+                        <>
+                          <div className="champ">
+                            <label>Sujet</label>
+                            <input
+                              value={notifications.templates?.[item.sujet] || ""}
+                              onChange={(e) => setTemplateField(item.sujet, e.target.value)}
+                            />
+                          </div>
+                          <div className="champ">
+                            <label>Message</label>
+                            <textarea
+                              className="p-textarea"
+                              rows={3}
+                              value={notifications.templates?.[item.message] || ""}
+                              onChange={(e) => setTemplateField(item.message, e.target.value)}
+                            />
+                          </div>
+                        </>
+                      ) : null}
                     </div>
                   ))}
                 </div>
               </div>
 
               <div className="carte-premium">
-                <h3 className="carte-titre">
-                  <i className="bi bi-archive" /> Journal des notifications
-                </h3>
-                {demoMode ? (
-                  <p className="aide">Indisponible en mode démo.</p>
-                ) : notifChargement ? (
-                  <p className="aide">Chargement...</p>
-                ) : listeNotifications.length === 0 ? (
-                  <p className="aide">Aucune notification enregistrée.</p>
-                ) : (
-                  <>
-                    <div className="notif-outils">
-                      <input
-                        type="text"
-                        placeholder="Rechercher (sujet, nom, email...)"
-                        value={notifQuery}
-                        onChange={(e) => setNotifQuery(e.target.value)}
-                      />
-                      <select value={notifStatut} onChange={(e) => setNotifStatut(e.target.value)}>
-                        <option value="tous">Tous statuts</option>
-                        <option value="cree">Créée</option>
-                        <option value="envoye">Envoyée</option>
-                        <option value="echec">Échec</option>
-                      </select>
-                      <select value={notifCanal} onChange={(e) => setNotifCanal(e.target.value)}>
-                        <option value="tous">Tous canaux</option>
-                        <option value="email">Email</option>
-                        <option value="site">Site</option>
-                      </select>
-                      <label className="notif-check">
+                <button
+                  type="button"
+                  className="notif-template-toggle"
+                  onClick={() => setJournalOuvert((v) => !v)}
+                >
+                  <div className="notif-template-head">
+                    <h3 className="carte-titre" style={{ margin: 0 }}>
+                      <i className="bi bi-archive" /> Journal des notifications
+                    </h3>
+                    <i className={`bi ${journalOuvert ? "bi-chevron-up" : "bi-chevron-down"}`} />
+                  </div>
+                </button>
+                {journalOuvert ? (
+                  demoMode ? (
+                    <p className="aide">Indisponible en mode démo.</p>
+                  ) : notifChargement ? (
+                    <p className="aide">Chargement...</p>
+                  ) : listeNotifications.length === 0 ? (
+                    <p className="aide">Aucune notification enregistrée.</p>
+                  ) : (
+                    <>
+                      <div className="notif-outils">
                         <input
-                          type="checkbox"
-                          checked={notifErreursOnly}
-                          onChange={(e) => setNotifErreursOnly(e.target.checked)}
+                          type="text"
+                          placeholder="Rechercher (sujet, nom, email...)"
+                          value={notifQuery}
+                          onChange={(e) => setNotifQuery(e.target.value)}
                         />
-                        Erreurs
-                      </label>
-                      <button type="button" className="btn-premium" onClick={() => setNotifLimit(20)}>
-                        Actualiser
-                      </button>
-                      <button type="button" className="btn-premium" onClick={exporterNotificationsCSV}>
-                        Export CSV
-                      </button>
-                      <button type="button" className="btn-premium" onClick={exporterNotificationsPDF}>
-                        Export PDF
-                      </button>
-                    </div>
-                    <div className="liste-notifs">
-                      {notificationsFiltrees.map((n) => (
-                        <div key={n.id} className="ligne-notif">
-                          <div className="notif-titre">{n.sujet}</div>
-                          <div className="notif-meta">
-                            {n.user_nom || "Utilisateur"} • {n.canal} • {n.statut}
-                          </div>
-                          <span className={`notif-badge notif-${n.statut}`}>{n.statut}</span>
-                          {n.last_error ? (
-                            <div className="notif-erreur">
-                              {n.last_error}
+                        <select value={notifStatut} onChange={(e) => setNotifStatut(e.target.value)}>
+                          <option value="tous">Tous statuts</option>
+                          <option value="cree">Créée</option>
+                          <option value="envoye">Envoyée</option>
+                          <option value="echec">Échec</option>
+                        </select>
+                        <select value={notifCanal} onChange={(e) => setNotifCanal(e.target.value)}>
+                          <option value="tous">Tous canaux</option>
+                          <option value="email">Email</option>
+                          <option value="site">Site</option>
+                        </select>
+                        <label className="notif-check">
+                          <input
+                            type="checkbox"
+                            checked={notifErreursOnly}
+                            onChange={(e) => setNotifErreursOnly(e.target.checked)}
+                          />
+                          Erreurs
+                        </label>
+                        <button type="button" className="btn-premium" onClick={() => setNotifLimit(20)}>
+                          Actualiser
+                        </button>
+                        <button type="button" className="btn-premium" onClick={exporterNotificationsCSV}>
+                          Export CSV
+                        </button>
+                        <button type="button" className="btn-premium" onClick={exporterNotificationsPDF}>
+                          Export PDF
+                        </button>
+                      </div>
+                      <div className="liste-notifs">
+                        {notificationsFiltrees.map((n) => (
+                          <div key={n.id} className="ligne-notif">
+                            <div className="notif-titre">{n.sujet}</div>
+                            <div className="notif-meta">
+                              {n.user_nom || "Utilisateur"} • {n.canal} • {n.statut}
                             </div>
-                          ) : null}
-                          {n.statut === "echec" ? (
-                            <button
-                              type="button"
-                              className="btn-premium btn-mini"
-                              onClick={() => renvoyerNotification(n.id)}
-                            >
-                              Renvoyer
-                            </button>
-                          ) : null}
-                        </div>
-                      ))}
-                    </div>
-                    <div className="zone-actions" style={{ marginTop: 10 }}>
-                      <button type="button" className="btn-premium" onClick={() => setNotifLimit((v) => v + 20)}>
-                        Charger plus
-                      </button>
-                    </div>
-                  </>
+                            <span className={`notif-badge notif-${n.statut}`}>{n.statut}</span>
+                            {n.last_error ? (
+                              <div className="notif-erreur">
+                                {n.last_error}
+                              </div>
+                            ) : null}
+                            {n.statut === "echec" ? (
+                              <button
+                                type="button"
+                                className="btn-premium btn-mini"
+                                onClick={() => renvoyerNotification(n.id)}
+                              >
+                                Renvoyer
+                              </button>
+                            ) : null}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="zone-actions" style={{ marginTop: 10 }}>
+                        <button type="button" className="btn-premium" onClick={() => setNotifLimit((v) => v + 20)}>
+                          Charger plus
+                        </button>
+                      </div>
+                    </>
+                  )
+                ) : (
+                  <p className="aide">Cliquez pour afficher le journal.</p>
                 )}
               </div>
 
@@ -1471,3 +1657,11 @@ function Choix({ libelle, coche, onChange, desactive = false }) {
     </label>
   );
 }
+
+
+
+
+
+
+
+

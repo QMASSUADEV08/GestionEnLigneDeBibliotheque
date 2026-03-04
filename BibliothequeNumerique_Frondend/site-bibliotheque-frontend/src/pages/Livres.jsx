@@ -1,12 +1,13 @@
-import '../styles/pages/Livres.css'
-import { useEffect, useMemo, useState } from 'react'
-import { livres as tousLesLivres } from '../data/livres'
+﻿import '../styles/pages/Livres.css'
+import { useMemo, useState } from 'react'
+import { utiliserCatalogue } from '../context/ContexteCatalogue'
 import { EnteteLivres } from '../components/livres/EnteteLivres'
 import { BarreFiltres } from '../components/livres/BarreFiltres'
 import { GrilleLivres } from '../components/livres/GrilleLivres'
 import { Lien } from '../routeur'
 
 export const Livres = () => {
+  const { livres: tousLesLivres, categories, chargement, erreur } = utiliserCatalogue()
   const [recherche, setRecherche] = useState('')
   const [categorie, setCategorie] = useState('')
   const [statut, setStatut] = useState('')
@@ -17,18 +18,19 @@ export const Livres = () => {
   const statistiques = useMemo(() => {
     const disponibles = tousLesLivres.filter((livre) => livre.statut === 'Disponible').length
     const limites = tousLesLivres.filter((livre) => livre.statut === 'Limite').length
-    const categories = new Set(tousLesLivres.map((livre) => livre.categorie)).size
-    const noteMoyenne =
-      tousLesLivres.reduce((total, livre) => total + (livre.note || 0), 0) / tousLesLivres.length
+    const nbCategories = new Set(tousLesLivres.map((livre) => livre.categorie)).size
+    const noteMoyenne = tousLesLivres.length
+      ? tousLesLivres.reduce((total, livre) => total + (livre.note || 0), 0) / tousLesLivres.length
+      : 0
 
     return {
       total: tousLesLivres.length,
       disponibles,
       limites,
-      categories,
+      categories: nbCategories,
       noteMoyenne: noteMoyenne.toFixed(1)
     }
-  }, [])
+  }, [tousLesLivres])
 
   const livresFiltres = useMemo(() => {
     const filtres = tousLesLivres.filter((livre) => {
@@ -36,7 +38,7 @@ export const Livres = () => {
       const correspondRecherche =
         livre.titre.toLowerCase().includes(rechercheMin) ||
         livre.auteur.toLowerCase().includes(rechercheMin) ||
-        livre.motsCles.some((tag) => tag.toLowerCase().includes(rechercheMin))
+        (livre.motsCles || []).some((tag) => tag.toLowerCase().includes(rechercheMin))
       const correspondCategorie = categorie ? livre.categorie === categorie : true
       const correspondStatut = statut ? livre.statut === statut : true
       return correspondRecherche && correspondCategorie && correspondStatut
@@ -61,29 +63,42 @@ export const Livres = () => {
       })
     }
     return filtres
-  }, [recherche, categorie, statut, tri])
+  }, [tousLesLivres, recherche, categorie, statut, tri])
 
   const filtresActifs = Boolean(recherche || categorie || statut)
   const totalPages = Math.max(1, Math.ceil(livresFiltres.length / livresParPage))
-  const debut = (pageCourante - 1) * livresParPage
+  const pageAffichee = Math.min(pageCourante, totalPages)
+  const debut = (pageAffichee - 1) * livresParPage
   const livresAffiches = livresFiltres.slice(debut, debut + livresParPage)
 
   const pagesVisibles = useMemo(() => {
     const rayon = 2
-    const start = Math.max(1, pageCourante - rayon)
-    const end = Math.min(totalPages, pageCourante + rayon)
+    const start = Math.max(1, pageAffichee - rayon)
+    const end = Math.min(totalPages, pageAffichee + rayon)
     const pages = []
     for (let i = start; i <= end; i += 1) pages.push(i)
     return pages
-  }, [pageCourante, totalPages])
+  }, [pageAffichee, totalPages])
 
-  useEffect(() => {
+  const appliquerRecherche = (value) => {
+    setRecherche(value)
     setPageCourante(1)
-  }, [recherche, categorie, statut, tri])
+  }
 
-  useEffect(() => {
-    if (pageCourante > totalPages) setPageCourante(totalPages)
-  }, [pageCourante, totalPages])
+  const appliquerCategorie = (value) => {
+    setCategorie(value)
+    setPageCourante(1)
+  }
+
+  const appliquerStatut = (value) => {
+    setStatut(value)
+    setPageCourante(1)
+  }
+
+  const appliquerTri = (value) => {
+    setTri(value)
+    setPageCourante(1)
+  }
 
   return (
     <main className="livres-page">
@@ -100,7 +115,7 @@ export const Livres = () => {
           </div>
           <div className="livres-catalogue-top__sort">
             <label htmlFor="livres-tri">Trier par</label>
-            <select id="livres-tri" value={tri} onChange={(event) => setTri(event.target.value)}>
+            <select id="livres-tri" value={tri} onChange={(event) => appliquerTri(event.target.value)}>
               <option value="pertinence">Pertinence</option>
               <option value="annee-desc">Plus recent</option>
               <option value="annee-asc">Plus ancien</option>
@@ -113,13 +128,16 @@ export const Livres = () => {
 
         <BarreFiltres
           recherche={recherche}
-          setRecherche={setRecherche}
+          setRecherche={appliquerRecherche}
           categorie={categorie}
-          setCategorie={setCategorie}
+          setCategorie={appliquerCategorie}
           statut={statut}
-          setStatut={setStatut}
+          setStatut={appliquerStatut}
           nbResultats={livresFiltres.length}
+          categories={categories}
         />
+        {chargement ? <p className="dashboard__empty">Chargement du catalogue...</p> : null}
+        {!chargement && erreur ? <p className="dashboard__empty">{erreur}</p> : null}
         <GrilleLivres livres={livresAffiches} />
         {livresFiltres.length > livresParPage ? (
           <nav className="livres-pagination" aria-label="Pagination des livres">
@@ -127,7 +145,7 @@ export const Livres = () => {
               type="button"
               className="btn btn--ghost"
               onClick={() => setPageCourante((p) => Math.max(1, p - 1))}
-              disabled={pageCourante === 1}
+              disabled={pageAffichee === 1}
             >
               Precedent
             </button>
@@ -136,7 +154,7 @@ export const Livres = () => {
                 <button
                   key={page}
                   type="button"
-                  className={`livres-pagination__page ${page === pageCourante ? 'is-active' : ''}`}
+                  className={`livres-pagination__page ${page === pageAffichee ? 'is-active' : ''}`}
                   onClick={() => setPageCourante(page)}
                 >
                   {page}
@@ -147,7 +165,7 @@ export const Livres = () => {
               type="button"
               className="btn btn--ghost"
               onClick={() => setPageCourante((p) => Math.min(totalPages, p + 1))}
-              disabled={pageCourante === totalPages}
+              disabled={pageAffichee === totalPages}
             >
               Suivant
             </button>
@@ -178,7 +196,3 @@ export const Livres = () => {
     </main>
   )
 }
-
-
-
-

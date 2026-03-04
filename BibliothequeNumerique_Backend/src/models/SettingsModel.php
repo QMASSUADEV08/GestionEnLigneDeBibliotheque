@@ -28,8 +28,8 @@ class SettingsModel {
           'livreDisponibleApresReservation' => true,
           'rappelAvantRetour24h' => true,
           'alerteRetardEmprunt' => true,
-          'confirmationEmprunt' => false,
-          'confirmationRetour' => false
+          'confirmationEmprunt' => true,
+          'confirmationRetour' => true
         ],
         'email' => [
           'livreDisponibleApresReservation' => true,
@@ -39,8 +39,30 @@ class SettingsModel {
           'confirmationRetour' => true
         ],
         'templates' => [
+          'empruntDemandeSujet' => 'Demande d emprunt enregistree',
+          'empruntDemandeMessage' => 'Votre demande d emprunt est enregistree. Code de retrait: {code_retrait}.',
+          'empruntAnnuleSujet' => 'Demande d emprunt annulee',
+          'empruntAnnuleMessage' => 'Votre demande d emprunt a ete annulee. Code de retrait: {code_retrait}.',
+          'empruntValideSujet' => 'Emprunt valide',
+          'empruntValideMessage' => "Nous vous confirmons l'enregistrement de votre emprunt au sein de la Bibliotheque Universitaire de l'Universite Internationale de Yamoussoukro.\nL'ouvrage \"{titre}\" vous a ete attribue en date du {date_emprunt}.\nNous vous prions de bien vouloir proceder a son retour au plus tard le {retour_prevu}.\nNous vous souhaitons une excellente lecture et pleine reussite dans vos travaux academiques.\nCode de retrait: {code_retrait}.",
+          'prolongationAccepteeSujet' => 'Prolongation acceptee',
+          'prolongationAccepteeMessage' => 'Votre demande de prolongation a ete acceptee pour "{titre}". Nouvelle date limite: {retour_prevu}.',
+          'prolongationRefuseeSujet' => 'Prolongation refusee',
+          'prolongationRefuseeMessage' => 'Votre demande de prolongation a ete refusee pour "{titre}". Merci de respecter la date limite actuelle: {retour_prevu}.',
+          'retourConfirmeSujet' => 'Retour confirme',
+          'retourConfirmeMessage' => 'Le retour de votre emprunt a ete confirme.',
+          'reservationCreeeSujet' => 'Reservation enregistree',
+          'reservationCreeeMessage' => 'Votre reservation est enregistree.',
+          'reservationDisponibleSujet' => 'Livre disponible',
+          'reservationDisponibleMessage' => 'Votre reservation est disponible.',
+          'reservationConfirmeeSujet' => 'Reservation confirmee',
+          'reservationConfirmeeMessage' => 'Votre reservation est confirmee.',
+          'reservationAnnuleeSujet' => 'Reservation annulee',
+          'reservationAnnuleeMessage' => 'Votre reservation a ete annulee.',
+          'reservationExpireeSujet' => 'Reservation expiree',
+          'reservationExpireeMessage' => 'Votre reservation a expire.',
           'rappelAvantRetourJ3Sujet' => 'Rappel retour J-3',
-          'rappelAvantRetourJ3Message' => 'Bonjour {nom}, votre retour du livre "{titre}" est prevu dans 3 jours ({retour_prevu}).',
+          'rappelAvantRetourJ3Message' => 'Bonjour {nom}, votre retour du livre "{titre}" est prevu dans 3 jours ({retour_prevu}). Vous pouvez encore demander un prolongement avant la date limite.',
           'rappelAvantRetourSujet' => 'Rappel retour',
           'rappelAvantRetourMessage' => 'Bonjour {nom}, votre retour du livre "{titre}" est prevu demain ({retour_prevu}).',
           'rappelJourRetourSujet' => 'Rappel retour aujourd\'hui',
@@ -48,9 +70,7 @@ class SettingsModel {
           'rappelRetardJ1Sujet' => 'Penalite retard J+1',
           'rappelRetardJ1Message' => 'Bonjour {nom}, votre emprunt "{titre}" est en retard de {jours_retard} jour. Des penalites peuvent s\'appliquer. Retour prevu: {retour_prevu}.',
           'reservationRappelExpirationSujet' => 'Rappel reservation - expiration proche',
-          'reservationRappelExpirationMessage' => 'Bonjour {nom}, votre reservation du livre "{titre}" expire le {expiration}.',
-          'reservationExpireeSujet' => 'Reservation expiree',
-          'reservationExpireeMessage' => 'Bonjour {nom}, votre reservation du livre "{titre}" a expire.'
+          'reservationRappelExpirationMessage' => 'Bonjour {nom}, votre reservation du livre "{titre}" expire le {expiration}.'
         ]
       ],
       'mail' => [
@@ -66,7 +86,7 @@ class SettingsModel {
         'password' => ''
       ],
       'apparence' => [
-        'langue' => 'FranÃ§ais',
+        'langue' => 'Français',
         'formatDate' => 'JJ/MM/AAAA',
         'lignesParPage' => 10,
         'theme' => 'Clair'

@@ -1,5 +1,5 @@
 ﻿import '../../styles/components/mise-en-page/Navigation.css'
-import { Lien } from '../../routeur'
+import { Lien, useRouteur } from '../../routeur'
 import { utiliserAuth } from '../../context/ContexteAuth'
 import { useEffect, useRef, useState } from 'react'
 import logo from '../../assets/logo-uiya.jpeg'
@@ -11,10 +11,19 @@ const liensNavigation = [
 ]
 
 export const Navigation = () => {
-  const { utilisateur, deconnexion } = utiliserAuth()
+  const { utilisateur, deconnexion, notificationsNonLues } = utiliserAuth()
+  const { chemin } = useRouteur()
   const [menuOuvert, setMenuOuvert] = useState(false)
   const [menuDashboardOuvert, setMenuDashboardOuvert] = useState(false)
+  const [ancreActive, setAncreActive] = useState('')
   const menuRef = useRef(null)
+
+  const lienEstActif = (to) => {
+    if (to === '/#contact') return ancreActive === '/#contact'
+    if (to === '/livres') return chemin.startsWith('/livres')
+    if (to === '/') return chemin === '/' && ancreActive !== '/#contact'
+    return chemin === to
+  }
 
   useEffect(() => {
     const fermerMenu = (event) => {
@@ -33,7 +42,7 @@ export const Navigation = () => {
   return (
     <header className="nav">
       <div className="nav__inner" ref={menuRef}>
-        <Lien to="/" className="nav__brand">
+        <Lien to="/" className="nav__brand" onClick={() => setAncreActive('')}>
           <img src={logo} alt="UIYA Bibliotheque" />
           <div>
             <span>UIYA Bibliotheque</span>
@@ -58,8 +67,11 @@ export const Navigation = () => {
               <Lien
                 key={item.to}
                 to={item.to}
-                className={`nav__link ${item.label === 'Contact' ? 'nav__link--accent' : ''}`}
-                onClick={() => setMenuOuvert(false)}
+                className={`nav__link ${item.label === 'Contact' ? 'nav__link--accent' : ''} ${lienEstActif(item.to) ? 'is-active' : ''}`}
+                onClick={() => {
+                  setMenuOuvert(false)
+                  setAncreActive(item.to === '/#contact' ? '/#contact' : '')
+                }}
               >
                 {item.label}
               </Lien>
@@ -75,6 +87,11 @@ export const Navigation = () => {
                   onClick={() => setMenuDashboardOuvert((v) => !v)}
                   aria-label="Ouvrir le menu utilisateur"
                 >
+                  {notificationsNonLues > 0 ? (
+                    <span className="nav__notif-badge">
+                      {notificationsNonLues > 99 ? '99+' : notificationsNonLues}
+                    </span>
+                  ) : null}
                   <span className="nav__person-icon" aria-hidden="true" />
                   <span>{menuDashboardOuvert ? '^' : 'v'}</span>
                 </button>

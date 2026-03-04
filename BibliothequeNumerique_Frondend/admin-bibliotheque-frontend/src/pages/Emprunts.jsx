@@ -16,11 +16,12 @@ function toISODateString(value) {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-function weekDays() {
+function weekDays(anchorDate = new Date()) {
   const out = [];
+  const base = new Date(anchorDate);
   for (let i = 6; i >= 0; i -= 1) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
+    const d = new Date(base);
+    d.setDate(base.getDate() - i);
     out.push(d);
   }
   return out;
@@ -83,18 +84,31 @@ export default function Emprunts() {
     { titre: "Retournés", valeur: stats.retournes, couleur: "gris", icone: "bi-arrow-repeat" }
   ]), [stats]);
 
+  const ancreSemaine = useMemo(() => {
+    const timestamps = [];
+    emprunts.forEach((e) => {
+      const raw = e.dateEmprunt || e.dateDemande || e.created_at || e.createdAt;
+      const ts = raw ? new Date(raw).getTime() : NaN;
+      if (!Number.isNaN(ts)) timestamps.push(ts);
+    });
+    if (!timestamps.length) return new Date();
+    return new Date(Math.max(...timestamps));
+  }, [emprunts]);
+
   const empruntsParSemaine = useMemo(() => {
-    const days = weekDays();
+    const days = weekDays(ancreSemaine);
     const map = new Map(days.map((d) => [toISODateString(d), 0]));
     emprunts.forEach((e) => {
-      const key = toISODateString(e.dateEmprunt);
+      const key = toISODateString(e.dateEmprunt || e.dateDemande || e.created_at || e.createdAt);
       if (map.has(key)) map.set(key, (map.get(key) || 0) + 1);
     });
     return days.map((d) => ({
       jour: d.toLocaleDateString("fr-FR", { weekday: "short" }),
       valeur: map.get(toISODateString(d)) || 0
     }));
-  }, [emprunts]);
+  }, [emprunts, ancreSemaine]);
+
+  const empruntsParSemaineAffiches = empruntsParSemaine;
 
   const topLivres = useMemo(() => {
     const counts = new Map();
@@ -103,21 +117,27 @@ export default function Emprunts() {
       counts.set(titre, (counts.get(titre) || 0) + 1);
     });
     return Array.from(counts.entries())
-      .map(([titre, nombre], idx) => ({
+      .map(([titre, nombre]) => {
+        const livre = (livres || []).find(
+          (item) => String(item.titre || "").toLowerCase() === String(titre || "").toLowerCase()
+        );
+        return {
         titre,
         nombre,
         livreId: livreByTitre.get(String(titre || "").toLowerCase()) || null,
-        image: `https://picsum.photos/seed/emp${idx}/60/60`
-      }))
+        image: livre?.couverture || livre?.image || null
+        };
+      })
       .sort((a, b) => b.nombre - a.nombre)
       .slice(0, 4);
-  }, [emprunts, livreByTitre]);
+  }, [emprunts, livreByTitre, livres]);
 
   const alertes = useMemo(() => {
     const items = [];
     const demandesNonValidees = emprunts.filter(
       (e) => e.statut === "en_attente" || e.statut === "en_attente_livraison"
     ).length;
+    const demandesProlongation = emprunts.filter((e) => e.statut === "demande_prolongation").length;
     const now = new Date();
     const retoursProches = emprunts.filter((e) => {
       if (!e.retourPrevu || e.statut !== "actif") return false;
@@ -140,6 +160,14 @@ export default function Emprunts() {
         icone: "bi-patch-exclamation",
         titre: `${demandesNonValidees} demande(s) d'emprunt non validée(s)`,
         detail: "Saisir le code de retrait puis valider"
+      });
+    }
+    if (demandesProlongation > 0) {
+      items.push({
+        type: "warning",
+        icone: "bi-clock-history",
+        titre: `${demandesProlongation} demande(s) de prolongation en attente`,
+        detail: "Traiter depuis Gestion des emprunts"
       });
     }
     if (retoursProches > 0) {
@@ -182,7 +210,7 @@ export default function Emprunts() {
   }, [emprunts, livreByTitre, utilisateurByEmail]);
 
   const maxTop = Math.max(1, ...topLivres.map((x) => x.nombre));
-  const maxGraph = Math.max(1, ...empruntsParSemaine.map((x) => x.valeur));
+  const maxGraph = Math.max(1, ...empruntsParSemaineAffiches.map((x) => x.valeur));
 
   return (
     <div className="emp emp-nouveau">
@@ -227,7 +255,7 @@ export default function Emprunts() {
             <div className="emp-panel-sous">Tendance globale</div>
           </div>
           <div className="emp-graph">
-            {empruntsParSemaine.map((p, idx) => {
+            {empruntsParSemaineAffiches.map((p, idx) => {
               const hauteur = maxGraph === 0 ? 0 : Math.round((p.valeur / maxGraph) * 100);
               return (
                 <div key={idx} className="emp-graph-col">
@@ -335,7 +363,12 @@ export default function Emprunts() {
                   <div className="emp-activite-moment">{x.moment}</div>
                 </div>
 
-                <button className="emp-btn-icone" type="button" title="Options">
+                <button
+                  className="emp-btn-icone"
+                  type="button"
+                  title="Gérer les emprunts"
+                  onClick={() => navigation("/emprunts/gestion")}
+                >
                   <i className="bi bi-three-dots" />
                 </button>
               </div>

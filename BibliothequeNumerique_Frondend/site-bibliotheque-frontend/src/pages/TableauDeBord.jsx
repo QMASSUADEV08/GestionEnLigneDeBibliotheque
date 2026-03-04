@@ -8,7 +8,17 @@ import { DemandesTableau } from '../components/tableau-bord/DemandesTableau'
 import { NotificationsTableau } from '../components/tableau-bord/NotificationsTableau'
 
 export const TableauDeBord = () => {
-  const { utilisateur, demandes, notifications, demanderProlongation } = utiliserAuth()
+  const {
+    utilisateur,
+    demandes,
+    notifications,
+    demanderProlongation,
+    annulerDemande,
+    confirmerReservation,
+    marquerNotificationLue,
+    marquerToutesNotificationsLues,
+    chargement
+  } = utiliserAuth()
   const { naviguer } = utiliserRouteur()
   const [sectionActive, setSectionActive] = useState('overview')
   const [messageAction, setMessageAction] = useState('')
@@ -22,8 +32,16 @@ export const TableauDeBord = () => {
   const demandesRecentes = useMemo(() => demandes.slice(0, 5), [demandes])
 
   useEffect(() => {
-    if (!utilisateur) naviguer('/connexion')
-  }, [utilisateur, naviguer])
+    if (!chargement && !utilisateur) naviguer('/connexion')
+  }, [chargement, utilisateur, naviguer])
+
+  if (chargement) {
+    return (
+      <main className="section">
+        <h2>Chargement de votre espace...</h2>
+      </main>
+    )
+  }
 
   if (!utilisateur) {
     return (
@@ -36,10 +54,40 @@ export const TableauDeBord = () => {
     )
   }
 
-  const gererProlongation = (demandeId) => {
-    const ok = demanderProlongation(demandeId)
+  const gererProlongation = async (demandeId) => {
+    try {
+      const ok = await demanderProlongation(demandeId)
+      if (ok) {
+        setMessageAction('Demande de prolongation envoyee.')
+        setTimeout(() => setMessageAction(''), 2200)
+      } else {
+        setMessageAction('Prolongement disponible uniquement pour un emprunt actif.')
+        setTimeout(() => setMessageAction(''), 2600)
+      }
+    } catch {
+      setMessageAction("Echec de la demande de prolongation. Reessayez.")
+      setTimeout(() => setMessageAction(''), 2600)
+    }
+  }
+
+  const gererAnnulation = async (demandeId) => {
+    const ok = await annulerDemande(demandeId)
     if (ok) {
-      setMessageAction('Demande de prolongation envoyee.')
+      setMessageAction('Demande annulee avec succes.')
+      setTimeout(() => setMessageAction(''), 2200)
+    } else {
+      setMessageAction('Seules les demandes non validees peuvent etre annulees.')
+      setTimeout(() => setMessageAction(''), 2600)
+    }
+  }
+
+  const gererConfirmation = async (demandeId) => {
+    const ok = await confirmerReservation(demandeId)
+    if (ok) {
+      setMessageAction('Reservation confirmee et transformee en demande d emprunt.')
+      setTimeout(() => setMessageAction(''), 2600)
+    } else {
+      setMessageAction('Confirmation indisponible pour cette reservation.')
       setTimeout(() => setMessageAction(''), 2200)
     }
   }
@@ -81,6 +129,7 @@ export const TableauDeBord = () => {
               titre="Dernieres notifications"
               notifications={notificationsRecentes}
               messageVide="Aucune notification recente."
+              onMarquerLue={marquerNotificationLue}
             />
           </>
         ) : null}
@@ -90,7 +139,9 @@ export const TableauDeBord = () => {
             titre="Mes emprunts"
             demandes={demandesEmprunt}
             afficherProlongation
+            afficherAnnulation
             onDemanderProlongation={gererProlongation}
+            onAnnulerDemande={gererAnnulation}
             messageVide="Aucun emprunt enregistre."
           />
         ) : null}
@@ -99,6 +150,10 @@ export const TableauDeBord = () => {
           <DemandesTableau
             titre="Mes reservations"
             demandes={demandesReservation}
+            afficherAnnulation
+            afficherConfirmation
+            onAnnulerDemande={gererAnnulation}
+            onConfirmerDemande={gererConfirmation}
             messageVide="Aucune reservation enregistree."
           />
         ) : null}
@@ -108,6 +163,9 @@ export const TableauDeBord = () => {
             titre="Toutes mes notifications"
             notifications={notifications}
             messageVide="Aucune notification pour le moment."
+            afficherFiltres
+            onMarquerLue={marquerNotificationLue}
+            onToutMarquerLues={marquerToutesNotificationsLues}
           />
         ) : null}
       </div>

@@ -1,16 +1,28 @@
 import '../styles/pages/DetailLivre.css'
 import '../styles/components/commun/Cartes.css'
 import { useMemo, useState } from 'react'
-import { livres } from '../data/livres'
+import { utiliserCatalogue } from '../context/ContexteCatalogue'
 import { Lien } from '../routeur'
 import { utiliserAuth } from '../context/ContexteAuth'
 import { EnteteSection } from '../components/commun/EnteteSection'
 
 export const DetailLivre = ({ id }) => {
-  const { utilisateur, creerDemande } = utiliserAuth()
+  const { utilisateur, demandes, creerDemande } = utiliserAuth()
+  const { livres, chargement } = utiliserCatalogue()
   const [confirmation, setConfirmation] = useState('')
 
-  const livre = useMemo(() => livres.find((item) => item.id === id), [id])
+  const livre = useMemo(
+    () => livres.find((item) => String(item.id) === String(id)),
+    [id, livres]
+  )
+
+  if (chargement) {
+    return (
+      <main className="section">
+        <h2>Chargement du livre...</h2>
+      </main>
+    )
+  }
 
   if (!livre) {
     return (
@@ -26,6 +38,17 @@ export const DetailLivre = ({ id }) => {
   const recommandes = livres.filter(
     (item) => item.categorie === livre.categorie && item.id !== livre.id
   )
+  const demandeEmpruntEnCours = (demandes || []).some((item) => {
+    if (item?.type !== 'Emprunt') return false
+    const statut = String(item?.statutBackend || '').toLowerCase()
+    if (!['en_attente', 'en_attente_livraison', 'en_livraison', 'actif', 'retard', 'prolonge', 'demande_prolongation'].includes(statut)) {
+      return false
+    }
+    if (Number.isFinite(Number(item?.livreId)) && Number.isFinite(Number(livre?.id))) {
+      return Number(item.livreId) === Number(livre.id)
+    }
+    return String(item?.titre || '').trim().toLowerCase() === String(livre?.titre || '').trim().toLowerCase()
+  })
   const avisLecteurs = [
     {
       id: `${livre.id}-avis-1`,
@@ -57,8 +80,13 @@ export const DetailLivre = ({ id }) => {
   ]
 
   const gererDemande = (type) => {
-    const demande = creerDemande({ book: livre, type })
-    setConfirmation(`Votre demande est enregistree. Code: ${demande.code}`)
+    creerDemande({ book: livre, type })
+      .then((demande) => {
+        setConfirmation(`Votre demande est enregistree. Code: ${demande?.code || 'N/A'}`)
+      })
+      .catch((error) => {
+        setConfirmation(error?.message || 'Impossible de creer la demande.')
+      })
   }
 
   const gererEmprunt = () => {
@@ -66,10 +94,20 @@ export const DetailLivre = ({ id }) => {
       setConfirmation('Veuillez vous connecter pour emprunter ce livre.')
       return
     }
+    if (demandeEmpruntEnCours) {
+      setConfirmation('Une demande est deja en cours de traitement pour ce livre.')
+      return
+    }
+    const ok = window.confirm(`Confirmer votre demande d'emprunt pour "${livre.titre}" ?`)
+    if (!ok) return
     gererDemande('Emprunt')
   }
 
-  const imageLivre = livre.couvertureImage || `https://picsum.photos/seed/${livre.id}/460/690`
+  const imageLivre =
+    typeof livre.couvertureImage === 'string' && livre.couvertureImage.trim()
+      ? livre.couvertureImage
+      : ''
+  const fallbackCover = livre?.couverture && typeof livre.couverture === 'object' ? livre.couverture : null
   const exemplairesDisponibles =
     typeof livre.exemplairesDisponibles === 'number'
       ? livre.exemplairesDisponibles
@@ -92,7 +130,17 @@ export const DetailLivre = ({ id }) => {
           <Lien to="/livres" className="book-detail__back">
             Retour
           </Lien>
-          <img src={imageLivre} alt={`Couverture du livre ${livre.titre}`} className="book-detail__cover-image" />
+          {imageLivre ? (
+            <img src={imageLivre} alt={`Couverture du livre ${livre.titre}`} className="book-detail__cover-image" />
+          ) : (
+            <div
+              className="book-detail__cover-image book-detail__cover-image--fallback"
+              style={{
+                background: `linear-gradient(145deg, ${fallbackCover?.de || '#1f2a44'}, ${fallbackCover?.vers || '#8b1f2f'})`
+              }}
+              aria-label={`Couverture du livre ${livre.titre}`}
+            />
+          )}
         </div>
         <div className="book-detail__info reveal">
           <div className="book-detail__badges">
@@ -191,10 +239,20 @@ export const DetailLivre = ({ id }) => {
         <div className="grid grid--three">
           {recommandes.slice(0, 3).map((item) => (
             <Lien key={item.id} to={`/livres/${item.id}`} className="related-card reveal">
-              <img
-                src={item.couvertureImage || `https://picsum.photos/seed/${item.id}/180/260`}
-                alt={`Couverture du livre ${item.titre}`}
-              />
+              {typeof item.couvertureImage === 'string' && item.couvertureImage.trim() ? (
+                <img
+                  src={item.couvertureImage}
+                  alt={`Couverture du livre ${item.titre}`}
+                />
+              ) : (
+                <div
+                  className="related-card__cover-fallback"
+                  style={{
+                    background: `linear-gradient(145deg, ${item?.couverture?.de || '#1f2a44'}, ${item?.couverture?.vers || '#8b1f2f'})`
+                  }}
+                  aria-label={`Couverture du livre ${item.titre}`}
+                />
+              )}
               <div>
                 <h4>{item.titre}</h4>
                 <span>{item.auteur}</span>
@@ -206,7 +264,3 @@ export const DetailLivre = ({ id }) => {
     </main>
   )
 }
-
-
-
-

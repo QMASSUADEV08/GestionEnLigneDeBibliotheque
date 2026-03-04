@@ -30,7 +30,10 @@ class ReservationsController {
     if (!UserModel::findById((int)$userId)) Response::json(['error' => 'Utilisateur introuvable'], 404);
     $livre = LivreModel::findById((int)$livreId);
     if (!$livre) Response::json(['error' => 'Livre introuvable'], 404);
-    if ((int)($livre['stock_disponible'] ?? 0) > 0) {
+    $stockDisponible = (int)($livre['stock_disponible'] ?? 0);
+    $disponiblesExemplaires = ExemplaireModel::countDisponibleByLivreId((int)$livreId);
+    $stockEffectif = max($stockDisponible, $disponiblesExemplaires);
+    if ($stockEffectif > 0) {
       Response::json(['error' => "Livre disponible: utilisez une demande d'emprunt"], 409);
     }
 
@@ -49,7 +52,9 @@ class ReservationsController {
 
     $input['file_attente'] = $input['file_attente'] ?? (ReservationModel::countQueueForLivre((int)$livreId) + 1);
     $id = ReservationModel::create($input);
-    NotificationModel::create((int)$userId, 'reservation_creee', 'Réservation enregistrée', 'Votre réservation a été enregistrée.');
+    $codeDemande = 'RES-' . str_pad((string)$id, 6, '0', STR_PAD_LEFT);
+    $tplCreee = NotificationModel::compose('reservationCreeeSujet', 'reservationCreeeMessage', ['code_demande' => $codeDemande]);
+    NotificationModel::notifyUser((int)$userId, 'reservation_creee', $tplCreee['subject'], $tplCreee['message']);
     Response::json(['id' => $id], 201);
   }
 
@@ -65,15 +70,20 @@ class ReservationsController {
 
     $statut = (string)$input['statut'];
     ReservationModel::updateStatus($id, $statut);
+    $codeDemande = 'RES-' . str_pad((string)$id, 6, '0', STR_PAD_LEFT);
     if ($statut === 'confirmee') {
       Database::execute('UPDATE reservations SET date_confirmation = ? WHERE id = ?', [date('Y-m-d H:i:s'), $id]);
-      NotificationModel::create((int)$reservation['user_id'], 'reservation_confirmee', 'Réservation confirmée', 'Votre réservation est confirmée.');
+      $tplConf = NotificationModel::compose('reservationConfirmeeSujet', 'reservationConfirmeeMessage', ['code_demande' => $codeDemande]);
+      NotificationModel::notifyUser((int)$reservation['user_id'], 'reservation_confirmee', $tplConf['subject'], $tplConf['message']);
     } elseif ($statut === 'notifiee') {
-      NotificationModel::create((int)$reservation['user_id'], 'reservation_disponible', 'Livre disponible', 'Votre réservation est disponible.');
+      $tplDispo = NotificationModel::compose('reservationDisponibleSujet', 'reservationDisponibleMessage', ['code_demande' => $codeDemande]);
+      NotificationModel::notifyUser((int)$reservation['user_id'], 'reservation_disponible', $tplDispo['subject'], $tplDispo['message']);
     } elseif ($statut === 'annulee') {
-      NotificationModel::create((int)$reservation['user_id'], 'reservation_annulee', 'Réservation annulée', 'Votre réservation a été annulée.');
+      $tplAnn = NotificationModel::compose('reservationAnnuleeSujet', 'reservationAnnuleeMessage', ['code_demande' => $codeDemande]);
+      NotificationModel::notifyUser((int)$reservation['user_id'], 'reservation_annulee', $tplAnn['subject'], $tplAnn['message']);
     } elseif ($statut === 'expiree') {
-      NotificationModel::create((int)$reservation['user_id'], 'reservation_expiree', 'Réservation expirée', 'Votre réservation a expiré.');
+      $tplExp = NotificationModel::compose('reservationExpireeSujet', 'reservationExpireeMessage', ['code_demande' => $codeDemande]);
+      NotificationModel::notifyUser((int)$reservation['user_id'], 'reservation_expiree', $tplExp['subject'], $tplExp['message']);
     }
     Response::json(['ok' => true]);
   }

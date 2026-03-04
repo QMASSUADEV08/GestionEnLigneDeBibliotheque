@@ -88,6 +88,29 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  margin-right: 6px;
+}
+
+.table__action:last-child {
+  margin-right: 0;
+}
+
+.table__action--danger {
+  border-color: rgba(185, 28, 28, 0.28);
+  color: #9f1f1f;
+  background: rgba(185, 28, 28, 0.08);
+}
+
+.table__action--confirm {
+  border-color: rgba(21, 128, 61, 0.3);
+  color: #166534;
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.table__action-placeholder {
+  color: #98a2b3;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .table__action:disabled {

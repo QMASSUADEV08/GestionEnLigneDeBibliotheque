@@ -1,6 +1,8 @@
 ﻿import { useEffect } from 'react'
-import { FournisseurRouteur, VueRouteur, utiliserRouteur } from './routeur'
+import { FournisseurRouteur, VueRouteur, useRouteur } from './routeur'
 import { FournisseurAuth } from './context/ContexteAuth'
+import { FournisseurCatalogue } from './context/ContexteCatalogue'
+import { FournisseurDemo } from './context/ContexteDemo'
 import { Navigation } from './components/mise-en-page/Navigation'
 import { PiedDePage } from './components/mise-en-page/PiedDePage'
 import { Accueil } from './pages/Accueil'
@@ -22,7 +24,7 @@ const routes = [
   { path: '*', element: () => <Introuvable /> }
 ]
 
-const utiliserApparition = () => {
+const useApparition = () => {
   useEffect(() => {
     const dejaObserves = new WeakSet()
 
@@ -74,7 +76,6 @@ const utiliserApparition = () => {
 
     scanner(document)
 
-    // Observe les changements de DOM pour capter les pages/composants ajoutes apres navigation.
     const mutationObserver = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
         mutation.addedNodes.forEach((node) => {
@@ -93,7 +94,7 @@ const utiliserApparition = () => {
   }, [])
 }
 
-const utiliserNavigationFlottante = () => {
+const useNavigationFlottante = () => {
   useEffect(() => {
     const definirEtat = () => {
       document.body.classList.toggle('nav-visible', window.scrollY > 10)
@@ -104,42 +105,42 @@ const utiliserNavigationFlottante = () => {
   }, [])
 }
 
-function Application() {
-  utiliserApparition()
-  utiliserNavigationFlottante()
+const CadrePage = () => {
+  const { chemin } = useRouteur()
+  const estAuthPage = chemin === '/connexion' || chemin === '/inscription'
 
-  const CadrePage = () => {
-    const { chemin } = utiliserRouteur()
-    const estAuthPage = chemin === '/connexion' || chemin === '/inscription'
-
-    if (estAuthPage) {
-      return (
-        <div className="app app--auth">
-          <VueRouteur />
-        </div>
-      )
-    }
-
+  if (estAuthPage) {
     return (
-      <div className="app">
-        <Navigation />
+      <div className="app app--auth">
         <VueRouteur />
-        <PiedDePage />
       </div>
     )
   }
 
   return (
-    <FournisseurAuth>
-      <FournisseurRouteur routes={routes}>
-        <CadrePage />
-      </FournisseurRouteur>
-    </FournisseurAuth>
+    <div className="app">
+      <Navigation />
+      <VueRouteur />
+      <PiedDePage />
+    </div>
+  )
+}
+
+function Application() {
+  useApparition()
+  useNavigationFlottante()
+
+  return (
+    <FournisseurDemo>
+      <FournisseurCatalogue>
+        <FournisseurAuth>
+          <FournisseurRouteur routes={routes}>
+            <CadrePage />
+          </FournisseurRouteur>
+        </FournisseurAuth>
+      </FournisseurCatalogue>
+    </FournisseurDemo>
   )
 }
 
 export default Application
-
-
-
-

@@ -3,6 +3,7 @@ export const EMPRUNT_STATUS_LABEL = {
   en_attente_livraison: "Attente livraison",
   en_livraison: "En livraison",
   actif: "Actif",
+  demande_prolongation: "Demande prolongation",
   retard: "En retard",
   retourne: "Retourné",
   prolonge: "Prolongé",

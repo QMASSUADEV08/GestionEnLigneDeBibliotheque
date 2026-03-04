@@ -4,17 +4,20 @@ export const CarteAuth = ({
   onSubmit,
   className = '',
   mode = 'login',
-  onSwitchMode
+  onSwitchMode,
+  erreur = '',
+  enCours = false
 }) => {
   const estInscription = mode === 'signup'
+  const lienSupport = 'mailto:contact@uiya.edu?subject=Mot%20de%20passe%20oublie'
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    const nom = form.get('name')
-    const email = form.get('email')
-    const password = form.get('password')
-    onSubmit({ name: nom, email, password })
+    const nom = String(form.get('name') || '').trim()
+    const email = String(form.get('email') || '').trim()
+    const password = String(form.get('password') || '').trim()
+    await onSubmit({ name: nom, email, password })
   }
 
   return (
@@ -55,15 +58,22 @@ export const CarteAuth = ({
                     <input type="checkbox" name="remember" />
                     Se souvenir de moi
                   </label>
-                  <button type="button" className="auth-login-shell__link">
+                  <button
+                    type="button"
+                    className="auth-login-shell__link"
+                    onClick={() => {
+                      window.location.href = lienSupport
+                    }}
+                  >
                     Mot de passe oublie ?
                   </button>
                 </div>
               ) : null}
-              <button type="submit" className="btn btn--primary">
-                {estInscription ? "S'inscrire" : 'Se connecter'}
+              <button type="submit" className="btn btn--primary" disabled={enCours}>
+                {enCours ? 'Chargement...' : estInscription ? "S'inscrire" : 'Se connecter'}
               </button>
             </form>
+            {erreur ? <p className="auth-login-shell__error">{erreur}</p> : null}
             <div className="auth-card__footer">
               <span>{estInscription ? 'Deja un compte ?' : 'Pas encore de compte ?'}</span>
               <button

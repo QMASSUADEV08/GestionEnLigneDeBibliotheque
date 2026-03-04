@@ -29,6 +29,10 @@
   box-shadow: 0 14px 26px rgba(15, 31, 59, 0.13);
 }
 
+.book-detail__cover-image--fallback {
+  display: block;
+}
+
 .book-detail__badges {
   display: flex;
   gap: 8px;
@@ -123,6 +127,12 @@
   width: 80px;
   aspect-ratio: 2 / 3;
   object-fit: cover;
+  border: 1px solid rgba(15, 31, 59, 0.16);
+}
+
+.related-card__cover-fallback {
+  width: 80px;
+  aspect-ratio: 2 / 3;
   border: 1px solid rgba(15, 31, 59, 0.16);
 }
 

@@ -675,7 +675,7 @@ export default function Livres() {
             <span>Nouveau livre</span>
           </button>
           <div className="livres-export">
-            <button type="button" className="btn-secondaire">
+            <button type="button" className="btn-secondaire" onClick={exporterExcel} title="Exporter en CSV">
               <i className="bi bi-download" />
               <span>Exporter</span>
             </button>

@@ -563,7 +563,7 @@ export default function ReservationsGestion() {
 
         <div className="res-entete-actions">
           <div className="res-export">
-            <button type="button" className="res-btn res-btn-secondaire">
+            <button type="button" className="res-btn res-btn-secondaire" onClick={exporterExcel} title="Exporter en CSV">
               <i className="bi bi-download" />
               <span>Exporter</span>
             </button>

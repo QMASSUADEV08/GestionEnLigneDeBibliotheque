@@ -1,8 +1,14 @@
 import '../../styles/components/livres/CarteLivre.css'
+import { useState } from 'react'
 import { Lien } from '../../routeur'
 
 export const CarteLivre = ({ livre }) => {
-  const imageUrl = livre.couvertureImage || `https://picsum.photos/seed/${livre.id}/280/410`
+  const [imageError, setImageError] = useState(false)
+  const imageUrl =
+    !imageError && typeof livre.couvertureImage === 'string' && livre.couvertureImage.trim()
+      ? livre.couvertureImage
+      : ''
+  const fallbackCover = livre?.couverture && typeof livre.couverture === 'object' ? livre.couverture : null
   const categorieClass = `book-simple__category--${(livre.categorie || '')
     .toLowerCase()
     .replace(/&/g, 'et')
@@ -11,12 +17,23 @@ export const CarteLivre = ({ livre }) => {
   return (
     <Lien to={`/livres/${livre.id}`} className="book-simple reveal">
       <div className="book-simple__cover-wrap">
-        <img
-          src={imageUrl}
-          alt={`Couverture du livre ${livre.titre}`}
-          className="book-simple__cover"
-          loading="lazy"
-        />
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={`Couverture du livre ${livre.titre}`}
+            className="book-simple__cover"
+            loading="lazy"
+            onError={() => setImageError(true)}
+          />
+        ) : (
+          <div
+            className="book-simple__cover book-simple__cover--fallback"
+            style={{
+              background: `linear-gradient(145deg, ${fallbackCover?.de || '#1f2a44'}, ${fallbackCover?.vers || '#8b1f2f'})`
+            }}
+            aria-label={`Couverture du livre ${livre.titre}`}
+          />
+        )}
       </div>
       <div className="book-simple__body">
         <h4>{livre.titre}</h4>

@@ -27,11 +27,44 @@ class SiteController {
     $livreId = (int)$input['livre_id'];
     $livre = LivreModel::findById($livreId);
     if (!$livre) Response::json(['error' => 'Livre introuvable'], 404);
+
+    $empruntAvecLecteur = Database::fetchOne(
+      "SELECT id FROM emprunts
+       WHERE user_id = ? AND livre_id = ?
+         AND statut IN ('actif','retard','prolonge','demande_prolongation')
+       LIMIT 1",
+      [$userId, $livreId]
+    );
+    if ($empruntAvecLecteur) {
+      Response::json(['error' => 'Vous avez deja ce livre en emprunt. Veuillez le deposer d abord.'], 409);
+    }
+
+    $empruntExistant = Database::fetchOne(
+      "SELECT id FROM emprunts
+       WHERE user_id = ? AND livre_id = ?
+         AND statut IN ('en_attente','en_attente_livraison','en_livraison')
+       LIMIT 1",
+      [$userId, $livreId]
+    );
+    if ($empruntExistant) {
+      Response::json(['error' => 'Une demande est deja en cours de traitement pour ce livre'], 409);
+    }
+
     $stockDisponible = (int)($livre['stock_disponible'] ?? 0);
-    $hasExemplaireDisponible = ExemplaireModel::getAvailableByLivreId($livreId) ? true : false;
-    if ($stockDisponible <= 0 || !$hasExemplaireDisponible) {
+    $disponiblesExemplaires = ExemplaireModel::countDisponibleByLivreId($livreId);
+    if ($stockDisponible > $disponiblesExemplaires) {
+      ExemplaireModel::createAdditionalForLivre($livreId, $stockDisponible - $disponiblesExemplaires);
+      $disponiblesExemplaires = ExemplaireModel::countDisponibleByLivreId($livreId);
+    }
+    $stockEffectif = max($stockDisponible, $disponiblesExemplaires);
+    if ($stockEffectif <= 0) {
       Response::json(['error' => "Livre en rupture de stock. Veuillez faire une reservation."], 409);
     }
+    $reservationPrioritaire = ReservationModel::findPriorityForBorrowByLivreId($livreId);
+    if ($reservationPrioritaire && (int)($reservationPrioritaire['user_id'] ?? 0) !== $userId) {
+      Response::json(['error' => 'Ce livre est reserve pour un autre lecteur. Merci de patienter.'], 409);
+    }
+
 
     $modeRetrait = $input['mode_retrait'] ?? 'sur_place';
     if (!in_array($modeRetrait, ['sur_place', 'livraison'], true)) {
@@ -56,7 +89,7 @@ class SiteController {
     if ($bloquerSiRetard) {
       $retards = EmpruntModel::countRetardByUserId($userId);
       if ($retards > 0) {
-        Response::json(['error' => 'Utilisateur en retard : emprunt bloquÃ©'], 409);
+        Response::json(['error' => 'Utilisateur en retard : emprunt bloqué'], 409);
       }
     }
 
@@ -77,12 +110,11 @@ class SiteController {
     ];
 
     $id = EmpruntModel::create($data);
-    NotificationModel::create(
-      $userId,
-      'emprunt_demande',
-      'Demande d\'emprunt enregistrÃ©e',
-      'Votre demande est enregistrÃ©e. Code de retrait : ' . $code . '.'
-    );
+    $tplDemande = NotificationModel::compose('empruntDemandeSujet', 'empruntDemandeMessage', [
+      'code_retrait' => $code,
+      'titre' => (string)($livre['titre'] ?? '')
+    ]);
+    NotificationModel::notifyUser($userId, 'emprunt_demande', $tplDemande['subject'], $tplDemande['message']);
     Response::json(['id' => $id, 'code_retrait' => $code, 'statut' => $status], 201);
   }
 
@@ -92,6 +124,74 @@ class SiteController {
     if (!$userId) Response::json(['error' => 'Unauthorized'], 401);
     $list = ReservationModel::listByUserId((int)$userId);
     Response::json($list);
+  }
+
+  public static function updateMyEmpruntStatus($params): void {
+    AuthMiddleware::requireAuth();
+    $userId = (int)(AuthMiddleware::getUserId() ?? 0);
+    $id = (int)($params['id'] ?? 0);
+    if ($id <= 0) Response::json(['error' => 'Demande invalide'], 422);
+
+    $emprunt = EmpruntModel::findById($id);
+    if (!$emprunt || (int)($emprunt['user_id'] ?? 0) !== $userId) {
+      Response::json(['error' => 'Demande introuvable'], 404);
+    }
+
+    $input = json_decode(file_get_contents('php://input'), true) ?? [];
+    $statut = trim((string)($input['statut'] ?? ''));
+    if (!in_array($statut, ['annule', 'prolongation_demandee'], true)) {
+      Response::json(['errors' => ['statut' => 'Statut non autorise']], 422);
+    }
+
+    $ancien = (string)($emprunt['statut'] ?? '');
+    if ($statut === 'annule') {
+      if (!in_array($ancien, ['en_attente', 'en_attente_livraison'], true)) {
+        Response::json(['error' => 'Seules les demandes non validees peuvent etre annulees'], 409);
+      }
+      EmpruntModel::updateStatus($id, 'annule');
+      $code = (string)($emprunt['code_retrait'] ?? ('EMP-' . $id));
+      $tplAnnule = NotificationModel::compose('empruntAnnuleSujet', 'empruntAnnuleMessage', ['code_retrait' => $code]);
+      NotificationModel::notifyUser($userId, 'emprunt_annule', $tplAnnule['subject'], $tplAnnule['message']);
+      Response::json(['ok' => true]);
+    }
+
+    if (!in_array($ancien, ['actif', 'retard', 'prolonge'], true)) {
+      Response::json(['error' => 'Prolongation possible uniquement pour un emprunt actif'], 409);
+    }
+    if ($ancien === 'demande_prolongation') {
+      Response::json(['error' => 'Une demande de prolongation est deja en attente'], 409);
+    }
+    $settings = SettingsModel::getAll();
+    $allow = (bool)($settings['systeme']['emprunts']['prolongationAutorisee'] ?? true);
+    if (!$allow) {
+      Response::json(['error' => 'La prolongation est desactivee par l administration'], 409);
+    }
+
+    EmpruntModel::updateStatus($id, 'demande_prolongation');
+
+    $code = (string)($emprunt['code_retrait'] ?? ('EMP-' . $id));
+    $livre = LivreModel::findById((int)($emprunt['livre_id'] ?? 0));
+    $user = UserModel::findById($userId);
+    $titre = (string)(($livre ?? [])['titre'] ?? 'Livre');
+    $nom = (string)(($user ?? [])['nom'] ?? 'Lecteur');
+    $email = (string)(($user ?? [])['email'] ?? '');
+    $sujet = 'Demande de prolongation';
+    $message = "Le lecteur {$nom}" . ($email !== '' ? " ({$email})" : '') .
+      " demande une prolongation pour l'emprunt {$code} ({$titre}).";
+
+    // Notification immediate pour le lecteur.
+    NotificationModel::create($userId, 'prolongation_demandee', $sujet, 'Votre demande de prolongation a ete transmise a l administration.', 'site', 'envoye');
+    // Notification immediate pour les administrateurs afin qu'ils traitent la demande.
+    $admins = Database::fetchAll(
+      "SELECT id FROM users WHERE LOWER(role) IN ('admin','administrateur') AND statut = 'Actif'"
+    );
+    foreach ($admins as $admin) {
+      $adminId = (int)($admin['id'] ?? 0);
+      if ($adminId <= 0) continue;
+      NotificationModel::create($adminId, 'prolongation_demandee', $sujet, $message, 'site', 'envoye');
+    }
+
+    Response::json(['ok' => true]);
   }
 
   public static function createMyReservation(): void {
@@ -108,7 +208,20 @@ class SiteController {
     $livreId = (int)$input['livre_id'];
     $livre = LivreModel::findById($livreId);
     if (!$livre) Response::json(['error' => 'Livre introuvable'], 404);
-    if ((int)($livre['stock_disponible'] ?? 0) > 0) {
+    $empruntAvecLecteur = Database::fetchOne(
+      "SELECT id FROM emprunts
+       WHERE user_id = ? AND livre_id = ?
+         AND statut IN ('actif','retard','prolonge','demande_prolongation')
+       LIMIT 1",
+      [$userId, $livreId]
+    );
+    if ($empruntAvecLecteur) {
+      Response::json(['error' => 'Vous avez deja ce livre en emprunt. Veuillez le deposer d abord.'], 409);
+    }
+    $stockDisponible = (int)($livre['stock_disponible'] ?? 0);
+    $disponiblesExemplaires = ExemplaireModel::countDisponibleByLivreId($livreId);
+    $stockEffectif = max($stockDisponible, $disponiblesExemplaires);
+    if ($stockEffectif > 0) {
       Response::json(['error' => "Livre disponible: utilisez une demande d'emprunt"], 409);
     }
 
@@ -117,13 +230,13 @@ class SiteController {
     if ($maxRes > 0) {
       $actives = ReservationModel::countActiveByUserId($userId);
       if ($actives >= $maxRes) {
-        Response::json(['error' => 'Limite de rÃ©servations atteinte'], 409);
+        Response::json(['error' => 'Limite de réservations atteinte'], 409);
       }
     }
 
     $interdireDouble = (bool)($settings['systeme']['reservations']['interdireDoubleReservationMemeLivre'] ?? false);
     if ($interdireDouble && ReservationModel::hasActiveForLivre($userId, $livreId)) {
-      Response::json(['error' => 'RÃ©servation dÃ©jÃ  active pour ce livre'], 409);
+      Response::json(['error' => 'Réservation déjà active pour ce livre'], 409);
     }
 
     $file = ReservationModel::countQueueForLivre($livreId) + 1;
@@ -136,12 +249,10 @@ class SiteController {
       'expiration' => null
     ]);
 
-    NotificationModel::create(
-      $userId,
-      'reservation_creee',
-      'RÃ©servation enregistrÃ©e',
-      'Votre rÃ©servation est enregistrÃ©e pour le livre "' . ($livre['titre'] ?? 'N/A') . '".'
-    );
+    $codeDemande = 'RES-' . str_pad((string)$id, 6, '0', STR_PAD_LEFT);
+
+    $tplResCreee = NotificationModel::compose('reservationCreeeSujet', 'reservationCreeeMessage', ['code_demande' => $codeDemande]);
+    NotificationModel::notifyUser($userId, 'reservation_creee', $tplResCreee['subject'], $tplResCreee['message']);
     Response::json(['id' => $id], 201);
   }
 
@@ -151,7 +262,7 @@ class SiteController {
     $id = (int)$params['id'];
     $reservation = ReservationModel::findById($id);
     if (!$reservation || (int)$reservation['user_id'] !== $userId) {
-      Response::json(['error' => 'RÃ©servation introuvable'], 404);
+      Response::json(['error' => 'Réservation introuvable'], 404);
     }
 
     $input = json_decode(file_get_contents('php://input'), true) ?? [];
@@ -159,24 +270,84 @@ class SiteController {
     if ($errors) Response::json(['errors' => $errors], 422);
     $statut = (string)$input['statut'];
     if (!in_array($statut, ['confirmee', 'annulee'], true)) {
-      Response::json(['errors' => ['statut' => 'Statut non autorisÃ©']], 422);
+      Response::json(['errors' => ['statut' => 'Statut non autorisé']], 422);
     }
 
-    if ($statut === 'confirmee' && !in_array($reservation['statut'], ['notifiee', 'active'], true)) {
-      Response::json(['error' => 'RÃ©servation non confirmable'], 409);
+    if ($statut === 'confirmee' && !in_array($reservation['statut'], ['notifiee'], true)) {
+      Response::json(['error' => 'Réservation non confirmable'], 409);
     }
-    if ($statut === 'annulee' && !in_array($reservation['statut'], ['active', 'notifiee', 'confirmee'], true)) {
-      Response::json(['error' => 'RÃ©servation non annulable'], 409);
+    if ($statut === 'annulee' && !in_array($reservation['statut'], ['active', 'notifiee'], true)) {
+      Response::json(['error' => 'Réservation non annulable'], 409);
     }
 
-    ReservationModel::updateStatus($id, $statut);
-    if ($statut === 'confirmee') {
-      Database::execute('UPDATE reservations SET date_confirmation = ? WHERE id = ?', [date('Y-m-d H:i:s'), $id]);
-      NotificationModel::create($userId, 'reservation_confirmee', 'RÃ©servation confirmÃ©e', 'Votre rÃ©servation a Ã©tÃ© confirmÃ©e.');
-    } else {
-      NotificationModel::create($userId, 'reservation_annulee', 'RÃ©servation annulÃ©e', 'Votre rÃ©servation a Ã©tÃ© annulÃ©e.');
+    $codeDemande = 'RES-' . str_pad((string)$id, 6, '0', STR_PAD_LEFT);
+    $pdo = Database::connection();
+    try {
+      $pdo->beginTransaction();
+      ReservationModel::updateStatus($id, $statut);
+
+      if ($statut === 'confirmee') {
+        $exp = trim((string)($reservation['expiration'] ?? ''));
+        $today = date('Y-m-d');
+        if ($exp !== '' && $exp < $today) {
+          ReservationModel::updateStatus($id, 'expiree');
+          $tplResExpiree = NotificationModel::compose('reservationExpireeSujet', 'reservationExpireeMessage', ['code_demande' => $codeDemande]);
+          NotificationModel::notifyUser($userId, 'reservation_expiree', $tplResExpiree['subject'], $tplResExpiree['message']);
+          $pdo->commit();
+          Response::json(['error' => 'Le delai de confirmation est depasse'], 409);
+        }
+
+        $existing = Database::fetchOne(
+          "SELECT id FROM emprunts
+           WHERE user_id = ? AND livre_id = ? AND statut IN ('en_attente','en_attente_livraison','en_livraison','actif','retard','prolonge')
+           ORDER BY id DESC LIMIT 1",
+          [$userId, (int)$reservation['livre_id']]
+        );
+        if ($existing) {
+          Database::execute('UPDATE reservations SET date_confirmation = ?, expiration = NULL WHERE id = ?', [date('Y-m-d H:i:s'), $id]);
+          $tplResConf = NotificationModel::compose('reservationConfirmeeSujet', 'reservationConfirmeeMessage', ['code_demande' => $codeDemande]);
+          NotificationModel::notifyUser($userId, 'reservation_confirmee', $tplResConf['subject'], $tplResConf['message']);
+          $pdo->commit();
+          Response::json(['ok' => true, 'already_exists' => true]);
+        }
+
+        $codeRetrait = 'EMP-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(3)));
+        $empruntId = EmpruntModel::create([
+          'user_id' => $userId,
+          'livre_id' => (int)$reservation['livre_id'],
+          'exemplaire_id' => null,
+          'code_retrait' => $codeRetrait,
+          'mode_retrait' => 'sur_place',
+          'adresse_livraison' => null,
+          'telephone_livraison' => null,
+          'fenetre_livraison' => null,
+          'date_demande' => date('Y-m-d H:i:s'),
+          'date_validation' => null,
+          'date_emprunt' => null,
+          'retour_prevu' => null,
+          'statut' => 'en_attente',
+          'retard_jours' => 0
+        ]);
+        Database::execute('UPDATE reservations SET date_confirmation = ?, expiration = NULL WHERE id = ?', [date('Y-m-d H:i:s'), $id]);
+        $tplResConf2 = NotificationModel::compose('reservationConfirmeeSujet', 'reservationConfirmeeMessage', [
+          'code_demande' => $codeDemande,
+          'code_retrait' => $codeRetrait
+        ]);
+        $tplEmpDemande = NotificationModel::compose('empruntDemandeSujet', 'empruntDemandeMessage', ['code_retrait' => $codeRetrait]);
+        NotificationModel::notifyUser($userId, 'reservation_confirmee', $tplResConf2['subject'], $tplResConf2['message']);
+        NotificationModel::notifyUser($userId, 'emprunt_demande', $tplEmpDemande['subject'], $tplEmpDemande['message']);
+        $pdo->commit();
+        Response::json(['ok' => true, 'emprunt_id' => $empruntId, 'code_retrait' => $codeRetrait]);
+      }
+
+      $tplResAnnulee = NotificationModel::compose('reservationAnnuleeSujet', 'reservationAnnuleeMessage', ['code_demande' => $codeDemande]);
+      NotificationModel::notifyUser($userId, 'reservation_annulee', $tplResAnnulee['subject'], $tplResAnnulee['message']);
+      $pdo->commit();
+      Response::json(['ok' => true]);
+    } catch (Throwable $e) {
+      if ($pdo->inTransaction()) $pdo->rollBack();
+      Response::json(['error' => 'Erreur traitement reservation'], 500);
     }
-    Response::json(['ok' => true]);
   }
 
   public static function myNotifications(): void {
@@ -184,9 +355,45 @@ class SiteController {
     $userId = (int)(AuthMiddleware::getUserId() ?? 0);
     $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 30;
     $offset = isset($_GET['offset']) ? (int)$_GET['offset'] : 0;
+    $canal = isset($_GET['canal']) ? trim((string)$_GET['canal']) : null;
+    $statut = isset($_GET['statut']) ? trim((string)$_GET['statut']) : null;
+    if ($canal === '' || $canal === 'tous' || $canal === 'all') $canal = null;
+    if ($statut === '' || $statut === 'tous' || $statut === 'all') $statut = null;
     if ($limit <= 0 || $limit > 100) $limit = 30;
     if ($offset < 0) $offset = 0;
-    $list = NotificationModel::listByUserId($userId, $limit, $offset);
+    $list = NotificationModel::listByUserId($userId, $limit, $offset, $canal, $statut);
     Response::json($list);
+  }
+
+  public static function myNotificationsUnreadCount(): void {
+    AuthMiddleware::requireAuth();
+    $userId = (int)(AuthMiddleware::getUserId() ?? 0);
+    $canal = isset($_GET['canal']) ? trim((string)$_GET['canal']) : null;
+    if ($canal === '' || $canal === 'tous' || $canal === 'all') $canal = null;
+    $count = NotificationModel::countUnreadByUser($userId, $canal);
+    Response::json(['count' => $count]);
+  }
+
+  public static function markMyNotificationRead($params): void {
+    AuthMiddleware::requireAuth();
+    $userId = (int)(AuthMiddleware::getUserId() ?? 0);
+    $id = (int)($params['id'] ?? 0);
+    if ($id <= 0) Response::json(['error' => 'Notification invalide'], 422);
+    $n = NotificationModel::findById($id);
+    if (!$n || (int)($n['user_id'] ?? 0) !== $userId) {
+      Response::json(['error' => 'Notification introuvable'], 404);
+    }
+    NotificationModel::markReadByUserAndId($userId, $id);
+    Response::json(['ok' => true]);
+  }
+
+  public static function markAllMyNotificationsRead(): void {
+    AuthMiddleware::requireAuth();
+    $userId = (int)(AuthMiddleware::getUserId() ?? 0);
+    $input = json_decode(file_get_contents('php://input'), true) ?? [];
+    $canal = isset($input['canal']) ? trim((string)$input['canal']) : null;
+    if ($canal === '' || $canal === 'tous' || $canal === 'all') $canal = null;
+    NotificationModel::markAllReadByUser($userId, $canal);
+    Response::json(['ok' => true]);
   }
 }
