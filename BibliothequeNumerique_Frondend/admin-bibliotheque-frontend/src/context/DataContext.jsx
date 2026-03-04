@@ -16,6 +16,7 @@ import { useAuth } from "./AuthContext";
 
 const DataContext = createContext(null);
 const DEMO_KEY = "bn_demo_mode";
+const FORCER_DEMO_PAR_DEFAUT = true;
 const EMPTY_SETTINGS = {
   systeme: {},
   notifications: {},
@@ -25,8 +26,9 @@ const EMPTY_SETTINGS = {
 
 export function DataProvider({ children }) {
   const [demoMode, setDemoModeState] = useState(() => {
-    if (typeof window === "undefined") return false;
+    if (typeof window === "undefined") return true;
     const saved = window.localStorage.getItem(DEMO_KEY);
+    if (saved === "false" && FORCER_DEMO_PAR_DEFAUT) return true;
     if (saved === null) return true;
     return saved === "true";
   });
@@ -89,16 +91,6 @@ export function DataProvider({ children }) {
       withRetry(() => api.getSettings(), settings.setData, 1)
     ]);
   }, [livres.setData, utilisateurs.setData, emprunts.setData, reservations.setData, notifications.setData, categories.setData, inventaires.setData, settings.setData]);
-
-  useEffect(() => {
-    // Si un admin est connecte, on force le mode reel pour afficher les vraies donnees.
-    if (token && demoMode) {
-      setDemoModeState(false);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(DEMO_KEY, "false");
-      }
-    }
-  }, [token, demoMode]);
 
   useEffect(() => {
     if (!token || demoMode) return;

@@ -17,11 +17,14 @@ import Parametres from "./pages/Parametres";
 import Connexion from "./pages/Connexion";
 import NotFound from "./pages/NotFound";
 import { useAuth } from "./context/AuthContext";
+import { useDataStore } from "./context/DataContext";
 
 function RequireAuth({ children }) {
   const location = useLocation();
   const { isAuth, ready } = useAuth();
+  const { demoMode } = useDataStore();
   if (!ready) return <div style={{ padding: "2rem" }}>Chargement...</div>;
+  if (demoMode) return children;
   if (!isAuth) {
     return <Navigate to="/connexion" state={{ from: location }} replace />;
   }
