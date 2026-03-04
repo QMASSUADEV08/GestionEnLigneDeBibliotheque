@@ -15,7 +15,7 @@ if (!$allowed) {
 }
 
 $originAllowed = $origin && in_array($origin, $allowed, true);
-if (!$originAllowed && $origin && $appEnv !== 'production') {
+if (!$originAllowed && $origin) {
   $parsedOrigin = parse_url($origin);
   $originHost = strtolower((string)($parsedOrigin['host'] ?? ''));
   $originAllowed = in_array($originHost, ['localhost', '127.0.0.1'], true);

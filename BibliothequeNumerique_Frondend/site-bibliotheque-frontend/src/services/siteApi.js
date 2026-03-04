@@ -1,6 +1,5 @@
 // Modifier cette ligne si vous ne souhaitez pas utiliser de fichier .env.
 export const API_BASE =
-  window?.__BN_API_BASE__ ||
   'http://localhost/dashboard/BibliothequeNumerique/BibliothequeNumerique_Backend/public/index.php'
 
 const TOKEN_KEY = 'bn_site_api_token'
