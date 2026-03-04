@@ -1,3 +1,4 @@
+// Modifier cette ligne si vous ne souhaitez pas utiliser de fichier .env.
 const API_BASE =
   window?.__BN_API_BASE__ ||
   import.meta.env.VITE_API_BASE_URL ||

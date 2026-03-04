@@ -1,4 +1,5 @@
-const API_BASE =
+// Modifier cette ligne si vous ne souhaitez pas utiliser de fichier .env.
+export const API_BASE =
   window?.__BN_API_BASE__ ||
   import.meta.env.VITE_API_BASE_URL ||
   'http://localhost/dashboard/BibliothequeNumerique/BibliothequeNumerique_Backend/public/index.php'

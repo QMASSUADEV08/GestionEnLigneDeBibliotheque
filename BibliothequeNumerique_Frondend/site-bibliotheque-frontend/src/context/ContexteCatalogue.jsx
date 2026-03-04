@@ -1,14 +1,11 @@
 ﻿/* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { siteApi } from '../services/siteApi'
+import { API_BASE, siteApi } from '../services/siteApi'
 import { useDemoMode } from './ContexteDemo'
 import { demoCatalogue } from '../data/demoSiteData'
 
 const ContexteCatalogue = createContext(null)
 
-const API_BASE =
-  window?.__BN_API_BASE__ ||
-  'http://localhost/dashboard/BibliothequeNumerique/BibliothequeNumerique_Backend/public/index.php'
 const BACKEND_ROOT = API_BASE.replace(/\/index\.php$/, '')
 
 const palette = [
