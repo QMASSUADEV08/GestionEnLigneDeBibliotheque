@@ -1,17 +1,12 @@
 <?php
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$appEnv = strtolower((string)(getenv('BN_APP_ENV') ?: 'development'));
 $allowedFromEnv = getenv('BN_ALLOWED_ORIGINS') ?: '';
 $allowed = array_values(array_filter(array_map('trim', explode(',', $allowedFromEnv))));
 if (!$allowed) {
-  if ($appEnv === 'production') {
-    $allowed = [];
-  } else {
-    $allowed = [
-      'http://localhost:5173',
-      'http://localhost:5174'
-    ];
-  }
+  $allowed = [
+    'http://localhost:5173',
+    'http://localhost:5174'
+  ];
 }
 
 $originAllowed = $origin && in_array($origin, $allowed, true);

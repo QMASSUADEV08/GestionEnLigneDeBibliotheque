@@ -82,12 +82,11 @@ BibliothequeNumerique/
    - copier `BibliothequeNumerique_Backend/storage/config/mail.sample.php`
    - vers `BibliothequeNumerique_Backend/storage/config/mail.php`
    - puis renseigner SMTP.
-4. Variables d'environnement recommandees (production):
-   - `BN_APP_ENV=production`
-   - `BN_JWT_SECRET`
-   - `BN_ALLOWED_ORIGINS` (ex: `https://admin.example.com,https://site.example.com`)
-   - `BN_MAIL_DEBUG_RETURN_TOKEN=false`
-   - `BN_ENABLE_DEMO_SEED=false`
+4. Variables d'environnement local (optionnel):
+   - `BN_JWT_SECRET` (laisser une valeur simple en local)
+   - `BN_ALLOWED_ORIGINS` (laisser vide ou mettre `http://localhost:5173,http://localhost:5174`)
+   - `BN_MAIL_DEBUG_RETURN_TOKEN=true`
+   - `BN_ENABLE_DEMO_SEED=true` (si vous voulez reseeder les donnees demo)
 
 ## 5.3 Frontend admin
 ```bash
@@ -112,14 +111,14 @@ npm run dev
 - Site front (Vite):
   - `http://localhost:5174`
 
-`public/index.php` applique une liste blanche CORS (`BN_ALLOWED_ORIGINS`), avec fallback local `5173/5174`.
+`public/index.php` autorise les origines locales (localhost/127.0.0.1) pour simplifier les demos.
 
 ## 7. Mode demo vs base reelle
 
 - L'admin et le site possedent un mode demo (mock data).
 - Par defaut, le mode demo est **active** au premier lancement (si aucune preference locale n'existe).
 - Pour desactiver, basculer le mode demo dans les pages Parametres (admin + site).
-- Le seed demo backend est bloque par defaut (`BN_ENABLE_DEMO_SEED=false`).
+- Le seed demo backend est disponible pour le mode presentation locale.
 - Les donnees fictives ne doivent pas etre poussees en base reelle.
 
 ## 8. Fichiers cles a connaitre

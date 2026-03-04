@@ -36,18 +36,6 @@ class AdminController {
 
   public static function seedPendingEmprunts(): void {
     AuthMiddleware::requireAdmin();
-    $seedEnabled = in_array(
-      strtolower((string)(getenv('BN_ENABLE_DEMO_SEED') ?: 'false')),
-      ['1', 'true', 'yes', 'on'],
-      true
-    );
-    if (!$seedEnabled) {
-      Response::json([
-        'ok' => false,
-        'error' => 'Route desactivee en production (BN_ENABLE_DEMO_SEED=false).'
-      ], 403);
-    }
-
     $items = self::loadDemoPendingEmprunts();
     if (!$items) {
       Response::json([

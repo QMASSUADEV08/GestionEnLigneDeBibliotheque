@@ -11,15 +11,11 @@ $envBool = static function (string $key, bool $default = false) use ($env): bool
   return in_array(strtolower((string)$raw), ['1', 'true', 'yes', 'on'], true);
 };
 
-$appEnv = strtolower((string)$env('BN_APP_ENV', 'development'));
 $jwtSecret = (string)$env('BN_JWT_SECRET', 'CHANGE_ME_SECRET');
-if ($appEnv === 'production' && ($jwtSecret === '' || $jwtSecret === 'CHANGE_ME_SECRET')) {
-  throw new RuntimeException('BN_JWT_SECRET invalide pour la production.');
-}
 
 return [
   'app' => [
-    'env' => $appEnv
+    'env' => 'local'
   ],
   'db' => [
     'host' => $env('BN_DB_HOST', '127.0.0.1'),
