@@ -15,6 +15,11 @@ if (!$allowed) {
 }
 
 $originAllowed = $origin && in_array($origin, $allowed, true);
+if (!$originAllowed && $origin && $appEnv !== 'production') {
+  $parsedOrigin = parse_url($origin);
+  $originHost = strtolower((string)($parsedOrigin['host'] ?? ''));
+  $originAllowed = in_array($originHost, ['localhost', '127.0.0.1'], true);
+}
 if ($originAllowed) {
   header('Access-Control-Allow-Origin: ' . $origin);
   header('Vary: Origin');
