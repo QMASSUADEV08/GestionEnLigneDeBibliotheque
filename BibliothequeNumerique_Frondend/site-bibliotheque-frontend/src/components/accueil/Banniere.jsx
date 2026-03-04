@@ -1,11 +1,13 @@
 import '../../styles/components/accueil/Banniere.css'
 import { Lien } from '../../routeur'
 import { useEffect, useState } from 'react'
+import { utiliserAuth } from '../../context/ContexteAuth'
 import heroBg from '../../assets/hero-bg.jpg'
 import booksShelfBg from '../../assets/hero-books-shelf.jpg'
 import booksStackBg from '../../assets/hero-books-stack.jpg'
 
 export const Banniere = () => {
+  const { utilisateur } = utiliserAuth()
   const slides = [
     {
       image: heroBg,
@@ -112,9 +114,11 @@ export const Banniere = () => {
           <Lien to="/livres" className="btn btn--primary">
             Explorer le catalogue
           </Lien>
-          <Lien to="/inscription" className="btn btn--ghost">
-            Creer un compte
-          </Lien>
+          {!utilisateur && (
+            <Lien to="/inscription" className="btn btn--ghost">
+              Creer un compte
+            </Lien>
+          )}
         </div>
         <div className="hero__stats hero__animate hero__animate--5">
           <div>

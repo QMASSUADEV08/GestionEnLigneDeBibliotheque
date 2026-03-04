@@ -5,7 +5,7 @@ import { utiliserAuth } from '../context/ContexteAuth'
 import { utiliserRouteur } from '../routeur'
 
 export const Authentification = ({ mode }) => {
-  const { utilisateur, connexion, inscription } = utiliserAuth()
+  const { utilisateur, connexion, inscription, deconnexion } = utiliserAuth()
   const { naviguer } = utiliserRouteur()
   const [modeActif, setModeActif] = useState(mode === 'signup' ? 'signup' : 'login')
   const [erreur, setErreur] = useState('')
@@ -17,6 +17,9 @@ export const Authentification = ({ mode }) => {
     try {
       if (modeActif === 'signup') {
         await inscription(donnees)
+        await deconnexion()
+        naviguer('/connexion')
+        return
       } else {
         await connexion(donnees)
       }
@@ -29,8 +32,8 @@ export const Authentification = ({ mode }) => {
   }
 
   useEffect(() => {
-    if (utilisateur) naviguer('/')
-  }, [utilisateur, naviguer])
+    if (utilisateur && modeActif !== 'signup') naviguer('/')
+  }, [utilisateur, modeActif, naviguer])
 
   useEffect(() => {
     setModeActif(mode === 'signup' ? 'signup' : 'login')
