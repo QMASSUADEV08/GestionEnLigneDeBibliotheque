@@ -37,8 +37,11 @@ function getActivityMeta(statut) {
       return { type: "success", action: "a retourné" };
     case "prolonge":
       return { type: "warning", action: "a prolongé" };
+    case "demande_prolongation":
+      return { type: "warning", action: "a demandé une prolongation pour" };
     case "en_attente":
     case "en_attente_livraison":
+    case "en_livraison":
       return { type: "warning", action: "attend validation pour" };
     default:
       return { type: "muted", action: "a mis à jour" };
@@ -192,7 +195,11 @@ export default function Emprunts() {
   const activites = useMemo(() => {
     return emprunts
       .slice()
-      .sort((a, b) => String(b.dateEmprunt || "").localeCompare(String(a.dateEmprunt || "")))
+      .sort((a, b) =>
+        String(b.dateDemande || b.dateEmprunt || b.created_at || b.createdAt || "").localeCompare(
+          String(a.dateDemande || a.dateEmprunt || a.created_at || a.createdAt || "")
+        )
+      )
       .slice(0, 5)
       .map((e) => {
         const meta = getActivityMeta(e.statut);
@@ -204,7 +211,7 @@ export default function Emprunts() {
         type: meta.type,
         objet: e.livre?.titre || "Livre",
         livreId: e.livre?.id || livreByTitre.get((e.livre?.titre || "").toLowerCase()) || null,
-        moment: formatDateFR(e.dateEmprunt) || "—"
+        moment: formatDateFR(e.dateDemande || e.dateEmprunt) || "—"
         };
       });
   }, [emprunts, livreByTitre, utilisateurByEmail]);

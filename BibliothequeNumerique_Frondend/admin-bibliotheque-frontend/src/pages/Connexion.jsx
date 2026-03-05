@@ -67,6 +67,11 @@ export default function Connexion() {
       push("Les mots de passe ne correspondent pas.", "error");
       return;
     }
+    if (/\d/.test(nom.trim())) {
+      setErreur("Le nom ne doit pas contenir de chiffres.");
+      push("Le nom ne doit pas contenir de chiffres.", "warn");
+      return;
+    }
     try {
       const res = await api.register({
         nom: nom.trim(),

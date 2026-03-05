@@ -18,6 +18,7 @@ const palette = [
 ]
 
 const valeurTexte = (v) => String(v || '').trim()
+const attendre = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const mapperImage = (couverture) => {
   const value = valeurTexte(couverture)
@@ -84,7 +85,19 @@ export const FournisseurCatalogue = ({ children }) => {
     setChargement(true)
     setErreur('')
     try {
-      const data = await siteApi.getPublicLivres()
+      let data = null
+      let lastError = null
+      for (let i = 0; i < 3; i += 1) {
+        try {
+          data = await siteApi.getPublicLivres()
+          lastError = null
+          break
+        } catch (error) {
+          lastError = error
+          if (i < 2) await attendre(300 + i * 300)
+        }
+      }
+      if (lastError) throw lastError
       const list = Array.isArray(data) ? data.map(mapperLivre).filter((item) => item.id) : []
       setLivres(list)
     } catch (error) {
@@ -98,6 +111,23 @@ export const FournisseurCatalogue = ({ children }) => {
   useEffect(() => {
     rafraichir()
   }, [rafraichir])
+
+  useEffect(() => {
+    if (demoMode) return undefined
+    const onFocus = () => rafraichir()
+    const onVisibility = () => {
+      if (typeof document !== 'undefined' && !document.hidden) rafraichir()
+    }
+    const intervalId = setInterval(rafraichir, 30000)
+    if (typeof window !== 'undefined') window.addEventListener('focus', onFocus)
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility)
+
+    return () => {
+      clearInterval(intervalId)
+      if (typeof window !== 'undefined') window.removeEventListener('focus', onFocus)
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [demoMode, rafraichir])
 
   const categories = useMemo(
     () => [...new Set(livres.map((item) => item.categorie).filter(Boolean))],

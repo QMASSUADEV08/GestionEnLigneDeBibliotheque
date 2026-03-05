@@ -90,6 +90,7 @@ const trierDemandes = (items = []) =>
 
 const injecterTemplate = (template = '', payload = {}) =>
   String(template || '').replace(/\{(\w+)\}/g, (_, key) => String(payload?.[key] ?? ''))
+const attendre = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const estNombre = (valeur) => Number.isFinite(Number(valeur))
 const STATUTS_EMPRUNT_EN_COURS = new Set([
@@ -168,7 +169,7 @@ export const FournisseurAuth = ({ children }) => {
   }
 
   const chargerEspaceUtilisateur = async () => {
-    const [meRes, empruntsRes, reservationsRes, notificationsRes, unreadRes] = await Promise.all([
+    const [meRes, empruntsRes, reservationsRes, notificationsRes, unreadRes] = await Promise.allSettled([
       siteApi.me(),
       siteApi.getMyEmprunts(),
       siteApi.getMyReservations(),
@@ -176,17 +177,34 @@ export const FournisseurAuth = ({ children }) => {
       siteApi.getMyNotificationsUnreadCount({ canal: 'site' })
     ])
 
-    const user = mapperUtilisateur(meRes?.user)
+    const me = meRes?.status === 'fulfilled' ? meRes.value : null
+    if (!me?.user) {
+      const err = new Error('Session indisponible')
+      err.status = meRes?.reason?.status || 401
+      throw err
+    }
+
+    const user = mapperUtilisateur(me.user)
     const demandesMappees = trierDemandes([
-      ...mapperEmprunts(Array.isArray(empruntsRes) ? empruntsRes : []),
-      ...mapperReservations(Array.isArray(reservationsRes) ? reservationsRes : [])
+      ...mapperEmprunts(
+        empruntsRes?.status === 'fulfilled' && Array.isArray(empruntsRes.value) ? empruntsRes.value : []
+      ),
+      ...mapperReservations(
+        reservationsRes?.status === 'fulfilled' && Array.isArray(reservationsRes.value)
+          ? reservationsRes.value
+          : []
+      )
     ])
 
-    const notifsMappees = mapperNotifications(Array.isArray(notificationsRes) ? notificationsRes : [])
+    const notifsMappees = mapperNotifications(
+      notificationsRes?.status === 'fulfilled' && Array.isArray(notificationsRes.value)
+        ? notificationsRes.value
+        : []
+    )
     setUtilisateur(user)
     setDemandes(demandesMappees)
     setNotifications(notifsMappees)
-    const countApi = Number(unreadRes?.count)
+    const countApi = unreadRes?.status === 'fulfilled' ? Number(unreadRes.value?.count) : Number.NaN
     setNotificationsNonLues(Number.isFinite(countApi) ? countApi : notifsMappees.filter((n) => !n.lu).length)
   }
 
@@ -208,15 +226,38 @@ export const FournisseurAuth = ({ children }) => {
       }
 
       await chargerLivresBackend()
-      try {
-        await chargerEspaceUtilisateur()
-      } catch {
-        siteApi.clearTokens()
+      const token = typeof window !== 'undefined' ? window.localStorage.getItem('bn_site_api_token') : ''
+      if (!token) {
         if (actif) {
           setUtilisateur(null)
           setDemandes([])
           setNotifications([])
           setNotificationsNonLues(0)
+        }
+        setChargement(false)
+        return
+      }
+      try {
+        let ok = false
+        for (let i = 0; i < 3 && !ok; i += 1) {
+          try {
+            await chargerEspaceUtilisateur()
+            ok = true
+          } catch (error) {
+            const statut = Number(error?.status || 0)
+            if (statut === 401) throw error
+            if (i < 2) await attendre(400 + i * 400)
+          }
+        }
+      } catch (error) {
+        if (Number(error?.status) === 401) {
+          siteApi.clearTokens()
+          if (actif) {
+            setUtilisateur(null)
+            setDemandes([])
+            setNotifications([])
+            setNotificationsNonLues(0)
+          }
         }
       } finally {
         if (actif) setChargement(false)
@@ -229,6 +270,42 @@ export const FournisseurAuth = ({ children }) => {
       actif = false
     }
   }, [demoMode])
+
+  useEffect(() => {
+    if (demoMode || !utilisateur) return undefined
+
+    let actif = true
+    const synchroniser = async () => {
+      try {
+        await chargerEspaceUtilisateur()
+      } catch (error) {
+        if (!actif) return
+        if (Number(error?.status) === 401) {
+          siteApi.clearTokens()
+          setUtilisateur(null)
+          setDemandes([])
+          setNotifications([])
+          setNotificationsNonLues(0)
+        }
+      }
+    }
+
+    const onFocus = () => synchroniser()
+    const onVisibility = () => {
+      if (typeof document !== 'undefined' && !document.hidden) synchroniser()
+    }
+
+    const intervalId = setInterval(synchroniser, 15000)
+    if (typeof window !== 'undefined') window.addEventListener('focus', onFocus)
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility)
+
+    return () => {
+      actif = false
+      clearInterval(intervalId)
+      if (typeof window !== 'undefined') window.removeEventListener('focus', onFocus)
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [demoMode, utilisateur])
 
   const connexion = async (donnees) => {
     if (demoMode) {

@@ -99,6 +99,28 @@ export function DataProvider({ children }) {
   }, [token, demoMode, loadAllFromApi]);
 
   useEffect(() => {
+    if (!token || demoMode) return undefined;
+
+    const sync = () => {
+      loadAllFromApi();
+    };
+    const onFocus = () => sync();
+    const onVisibility = () => {
+      if (typeof document !== "undefined" && !document.hidden) sync();
+    };
+
+    const intervalId = setInterval(sync, 15000);
+    if (typeof window !== "undefined") window.addEventListener("focus", onFocus);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      clearInterval(intervalId);
+      if (typeof window !== "undefined") window.removeEventListener("focus", onFocus);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [token, demoMode, loadAllFromApi]);
+
+  useEffect(() => {
     if (typeof window === "undefined") return;
     if (demoMode) {
       livres.setData(mockLivres.livres ?? []);

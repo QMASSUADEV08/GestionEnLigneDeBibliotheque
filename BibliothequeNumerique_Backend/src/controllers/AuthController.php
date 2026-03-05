@@ -43,10 +43,14 @@ class AuthController {
     if (($user['statut'] ?? '') !== 'Actif') {
       Response::json(['error' => 'Compte inactif'], 403);
     }
+    $role = strtolower(trim((string)($user['role'] ?? '')));
     if ($adminOnly) {
-      $role = strtolower(trim((string)($user['role'] ?? '')));
       if (!in_array($role, ['admin', 'administrateur'], true)) {
-        Response::json(['error' => 'Accès administrateur requis'], 403);
+        Response::json(['error' => 'Acces administrateur requis'], 403);
+      }
+    } else {
+      if (in_array($role, ['admin', 'administrateur'], true)) {
+        Response::json(['error' => 'Ce compte administrateur doit se connecter sur la partie admin'], 403);
       }
     }
     $token = AuthMiddleware::generateToken((int)$user['id']);
@@ -62,6 +66,13 @@ class AuthController {
     $input = json_decode(file_get_contents('php://input'), true) ?? [];
     $errors = Validator::required($input, ['nom','email','password']);
     if ($errors) Response::json(['errors' => $errors], 422);
+    $nom = trim((string)($input['nom'] ?? ''));
+    if ($nom === '') {
+      Response::json(['errors' => ['nom' => 'Nom invalide']], 422);
+    }
+    if (preg_match('/\d/', $nom) === 1) {
+      Response::json(['errors' => ['nom' => 'Le nom ne doit pas contenir de chiffres']], 422);
+    }
     if (!Validator::email($input['email'])) {
       Response::json(['errors' => ['email' => 'Email invalide']], 422);
     }
@@ -73,7 +84,7 @@ class AuthController {
     }
 
     $id = UserModel::create([
-      'nom' => $input['nom'],
+      'nom' => $nom,
       'genre' => $input['genre'] ?? null,
       'email' => $input['email'],
       'role' => $input['role'] ?? 'Lecteur',
@@ -234,3 +245,4 @@ class AuthController {
     @mail($toEmail, $subject, $body, $headers);
   }
 }
+

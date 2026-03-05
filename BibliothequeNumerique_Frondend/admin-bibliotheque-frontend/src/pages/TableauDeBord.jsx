@@ -49,6 +49,12 @@ function getDashboardActivityMeta(source, statut) {
         return { type: "success", action: "a retourné" };
       case "prolonge":
         return { type: "warning", action: "a prolongé" };
+      case "demande_prolongation":
+        return { type: "warning", action: "a demandé une prolongation pour" };
+      case "en_attente":
+      case "en_attente_livraison":
+      case "en_livraison":
+        return { type: "info", action: "a fait une demande d'emprunt pour" };
       default:
         return { type: "muted", action: "a mis à jour" };
     }
@@ -212,7 +218,7 @@ export default function TableauDeBord() {
 
   const activites = useMemo(() => {
     const empruntsAct = empruntsData.map((e) => ({
-      date: e.dateEmprunt || "",
+      date: e.dateDemande || e.dateEmprunt || e.created_at || e.createdAt || "",
       statut: e.statut,
       source: "emprunt",
       nom: e.utilisateur?.nom || "Utilisateur",

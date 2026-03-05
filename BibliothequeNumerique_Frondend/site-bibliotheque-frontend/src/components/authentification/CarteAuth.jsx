@@ -17,6 +17,9 @@ export const CarteAuth = ({
     const nom = String(form.get('name') || '').trim()
     const email = String(form.get('email') || '').trim()
     const password = String(form.get('password') || '').trim()
+    if (estInscription && /\d/.test(nom)) {
+      throw new Error('Le nom ne doit pas contenir de chiffres.')
+    }
     await onSubmit({ name: nom, email, password })
   }
 
