@@ -299,6 +299,21 @@ export const FournisseurAuth = ({ children }) => {
     return user
   }
 
+  const changerMotDePasse = async (payload) => {
+    const ancien = String(payload?.ancien || '').trim()
+    const nouveau = String(payload?.nouveau || '').trim()
+    if (!ancien || !nouveau) {
+      throw new Error('Veuillez remplir les champs de mot de passe.')
+    }
+    if (nouveau.length < 6) {
+      throw new Error('Le nouveau mot de passe doit contenir au moins 6 caracteres.')
+    }
+    if (demoMode) {
+      return { demo: true, ok: true }
+    }
+    return siteApi.changePassword({ ancien, nouveau })
+  }
+
   const deconnexion = async () => {
     if (!demoMode) {
       try {
@@ -582,6 +597,7 @@ export const FournisseurAuth = ({ children }) => {
     connexion,
     inscription,
     mettreAJourUtilisateur,
+    changerMotDePasse,
     deconnexion,
     demandes,
     notifications,

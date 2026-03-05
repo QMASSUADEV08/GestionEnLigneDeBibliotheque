@@ -97,6 +97,11 @@ export const siteApi = {
       method: 'POST',
       body: JSON.stringify({ refresh_token: getRefreshToken() })
     }),
+  changePassword: (payload) =>
+    requestWithRefresh('/api/auth/password/change', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }),
   updateProfile: (payload) =>
     requestWithRefresh('/api/auth/profile', { method: 'PUT', body: JSON.stringify(payload) }),
 

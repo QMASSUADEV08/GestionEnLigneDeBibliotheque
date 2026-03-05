@@ -16,7 +16,7 @@ import { useAuth } from "./AuthContext";
 
 const DataContext = createContext(null);
 const DEMO_KEY = "bn_demo_mode";
-const FORCER_DEMO_PAR_DEFAUT = true;
+const DEMO_USER_SET_KEY = "bn_demo_mode_user_set";
 const EMPTY_SETTINGS = {
   systeme: {},
   notifications: {},
@@ -26,10 +26,11 @@ const EMPTY_SETTINGS = {
 
 export function DataProvider({ children }) {
   const [demoMode, setDemoModeState] = useState(() => {
-    if (typeof window === "undefined") return true;
+    if (typeof window === "undefined") return false;
+    const userSet = window.localStorage.getItem(DEMO_USER_SET_KEY) === "true";
+    if (!userSet) return false;
     const saved = window.localStorage.getItem(DEMO_KEY);
-    if (saved === "false" && FORCER_DEMO_PAR_DEFAUT) return true;
-    if (saved === null) return true;
+    if (saved === null) return false;
     return saved === "true";
   });
 
@@ -125,10 +126,14 @@ export function DataProvider({ children }) {
   }, [demoMode, token, loadAllFromApi]);
 
   function setDemoMode(next) {
-    setDemoModeState(next);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(DEMO_KEY, next ? "true" : "false");
-    }
+    setDemoModeState((prev) => {
+      const resolved = typeof next === "function" ? next(prev) : next;
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(DEMO_USER_SET_KEY, "true");
+        window.localStorage.setItem(DEMO_KEY, resolved ? "true" : "false");
+      }
+      return resolved;
+    });
   }
 
   const value = useMemo(() => ({
