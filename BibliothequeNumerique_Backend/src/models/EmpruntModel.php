@@ -1,11 +1,35 @@
 <?php
 class EmpruntModel {
+  private static bool $prolongationColumnReady = false;
+
+  private static function ensureProlongationColumn(): void {
+    if (self::$prolongationColumnReady) return;
+    $config = require __DIR__ . '/../config/config.php';
+    $dbName = (string)($config['db']['name'] ?? '');
+    if ($dbName === '') {
+      self::$prolongationColumnReady = true;
+      return;
+    }
+    $hasColumn = Database::fetchOne(
+      "SELECT COUNT(*) AS total
+       FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'emprunts' AND COLUMN_NAME = 'prolongation_refusee'",
+      [$dbName]
+    );
+    if ((int)($hasColumn['total'] ?? 0) === 0) {
+      Database::execute("ALTER TABLE emprunts ADD COLUMN prolongation_refusee TINYINT(1) NOT NULL DEFAULT 0 AFTER retard_jours");
+    }
+    self::$prolongationColumnReady = true;
+  }
+
   public static function findById(int $id): ?array {
+    self::ensureProlongationColumn();
     return Database::fetchOne('SELECT * FROM emprunts WHERE id = ? LIMIT 1', [$id]);
   }
   public static function listAll(): array {
+    self::ensureProlongationColumn();
     $rows = Database::fetchAll(
-      'SELECT e.id, e.date_demande, e.date_emprunt, e.retour_prevu, e.statut, e.retard_jours, e.exemplaire_id,
+      'SELECT e.id, e.date_demande, e.date_emprunt, e.retour_prevu, e.statut, e.retard_jours, e.prolongation_refusee, e.exemplaire_id,
               e.code_retrait, e.mode_retrait, e.adresse_livraison, e.telephone_livraison, e.fenetre_livraison,
               u.id AS user_id, u.nom AS user_nom, u.email AS user_email, u.photo AS user_photo,
               l.id AS livre_id, l.titre AS livre_titre, l.categorie AS livre_categorie, l.couverture AS livre_couverture,
@@ -45,15 +69,17 @@ class EmpruntModel {
         'dateEmprunt' => $e['date_emprunt'],
         'retourPrevu' => $e['retour_prevu'],
         'statut' => $e['statut'],
-        'retardJours' => (int)$e['retard_jours']
+        'retardJours' => (int)$e['retard_jours'],
+        'prolongationRefusee' => (int)($e['prolongation_refusee'] ?? 0)
       ];
     }
     return $out;
   }
 
   public static function listByUserId(int $userId): array {
+    self::ensureProlongationColumn();
     $rows = Database::fetchAll(
-      'SELECT e.id, e.date_demande, e.date_emprunt, e.retour_prevu, e.statut, e.retard_jours, e.exemplaire_id,
+      'SELECT e.id, e.date_demande, e.date_emprunt, e.retour_prevu, e.statut, e.retard_jours, e.prolongation_refusee, e.exemplaire_id,
               e.code_retrait, e.mode_retrait, e.adresse_livraison, e.telephone_livraison, e.fenetre_livraison,
               u.id AS user_id, u.nom AS user_nom, u.email AS user_email, u.photo AS user_photo,
               l.id AS livre_id, l.titre AS livre_titre, l.categorie AS livre_categorie, l.couverture AS livre_couverture,
@@ -95,17 +121,19 @@ class EmpruntModel {
         'dateEmprunt' => $e['date_emprunt'],
         'retourPrevu' => $e['retour_prevu'],
         'statut' => $e['statut'],
-        'retardJours' => (int)$e['retard_jours']
+        'retardJours' => (int)$e['retard_jours'],
+        'prolongationRefusee' => (int)($e['prolongation_refusee'] ?? 0)
       ];
     }
     return $out;
   }
 
   public static function create(array $data): int {
+    self::ensureProlongationColumn();
     Database::execute(
       'INSERT INTO emprunts (user_id, livre_id, exemplaire_id, code_retrait, mode_retrait, adresse_livraison,
-        telephone_livraison, fenetre_livraison, date_demande, date_validation, date_emprunt, retour_prevu, statut, retard_jours)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        telephone_livraison, fenetre_livraison, date_demande, date_validation, date_emprunt, retour_prevu, statut, retard_jours, prolongation_refusee)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       [
         (int)$data['user_id'],
         (int)$data['livre_id'],
@@ -120,25 +148,34 @@ class EmpruntModel {
         $data['date_emprunt'] ?? null,
         $data['retour_prevu'] ?? null,
         $data['statut'] ?? 'en_attente',
-        (int)($data['retard_jours'] ?? 0)
+        (int)($data['retard_jours'] ?? 0),
+        (int)($data['prolongation_refusee'] ?? 0)
       ]
     );
     return Database::lastInsertId();
   }
 
   public static function updateStatus(int $id, string $statut): void {
+    self::ensureProlongationColumn();
     Database::execute('UPDATE emprunts SET statut = ? WHERE id = ?', [$statut, $id]);
   }
 
   public static function findByCode(string $code): ?array {
+    self::ensureProlongationColumn();
     return Database::fetchOne('SELECT * FROM emprunts WHERE code_retrait = ? LIMIT 1', [$code]);
   }
 
   public static function updateValidation(int $id, string $dateEmprunt, string $retourPrevu): void {
+    self::ensureProlongationColumn();
     Database::execute(
       'UPDATE emprunts SET statut = ?, date_validation = ?, date_emprunt = ?, retour_prevu = ? WHERE id = ?',
       ['actif', date('Y-m-d H:i:s'), $dateEmprunt, $retourPrevu, $id]
     );
+  }
+
+  public static function setProlongationRefusee(int $id, bool $value): void {
+    self::ensureProlongationColumn();
+    Database::execute('UPDATE emprunts SET prolongation_refusee = ? WHERE id = ?', [$value ? 1 : 0, $id]);
   }
 
   public static function countActiveByUserId(int $userId): int {

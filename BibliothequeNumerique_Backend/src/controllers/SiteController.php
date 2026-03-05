@@ -114,7 +114,10 @@ class SiteController {
       'code_retrait' => $code,
       'titre' => (string)($livre['titre'] ?? '')
     ]);
-    NotificationModel::notifyUser($userId, 'emprunt_demande', $tplDemande['subject'], $tplDemande['message']);
+    $createdDemande = NotificationModel::notifyUser($userId, 'emprunt_demande', $tplDemande['subject'], $tplDemande['message']);
+    if (!($createdDemande['site'] ?? null)) {
+      NotificationModel::create($userId, 'emprunt_demande', $tplDemande['subject'], $tplDemande['message'], 'site', 'envoye');
+    }
     Response::json(['id' => $id, 'code_retrait' => $code, 'statut' => $status], 201);
   }
 
@@ -157,6 +160,9 @@ class SiteController {
 
     if (!in_array($ancien, ['actif', 'retard', 'prolonge'], true)) {
       Response::json(['error' => 'Prolongation possible uniquement pour un emprunt actif'], 409);
+    }
+    if ((int)($emprunt['prolongation_refusee'] ?? 0) === 1) {
+      Response::json(['error' => 'Cette demande de prolongation a deja ete refusee pour cet emprunt'], 409);
     }
     if ($ancien === 'demande_prolongation') {
       Response::json(['error' => 'Une demande de prolongation est deja en attente'], 409);

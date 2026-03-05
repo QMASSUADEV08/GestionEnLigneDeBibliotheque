@@ -195,6 +195,13 @@ class EmpruntsController {
     }
   }
 
+  private static function notifyWithSiteFallback(int $userId, string $type, string $subject, string $message): void {
+    $created = NotificationModel::notifyUser($userId, $type, $subject, $message);
+    if (!($created['site'] ?? null)) {
+      NotificationModel::create($userId, $type, $subject, $message, 'site', 'envoye');
+    }
+  }
+
   public static function index(): void {
     AuthMiddleware::requireAdmin();
     $list = EmpruntModel::listAll();
@@ -340,7 +347,7 @@ class EmpruntsController {
         'date_emprunt' => self::formatDateLongFr($dateEmprunt),
         'titre' => (string)($livre['titre'] ?? '')
       ]);
-      NotificationModel::notifyUser((int)$emprunt['user_id'], 'emprunt_valide', $tplValide['subject'], $tplValide['message']);
+      self::notifyWithSiteFallback((int)$emprunt['user_id'], 'emprunt_valide', $tplValide['subject'], $tplValide['message']);
 
       $user = UserModel::findById((int)$emprunt['user_id']);
       if ($user && !empty($user['email'])) {
@@ -495,6 +502,7 @@ class EmpruntsController {
         $retourNotifie = $retourActuel;
 
         if ($nouveau === 'prolonge') {
+          EmpruntModel::setProlongationRefusee($id, false);
           $settingsPro = SettingsModel::getAll();
           $dureeProlong = max(1, (int)($settingsPro['systeme']['emprunts']['dureeProlongationJours'] ?? 7));
           $tsRetour = strtotime($retourActuel);
@@ -507,13 +515,14 @@ class EmpruntsController {
             'titre' => $titreLivre,
             'retour_prevu' => self::formatDateLongFr($retourNotifie)
           ]);
-          NotificationModel::notifyUser((int)$emprunt['user_id'], 'prolongation_acceptee', $tplProOk['subject'], $tplProOk['message']);
+          self::notifyWithSiteFallback((int)$emprunt['user_id'], 'prolongation_acceptee', $tplProOk['subject'], $tplProOk['message']);
         } else {
+          EmpruntModel::setProlongationRefusee($id, true);
           $tplProNo = NotificationModel::compose('prolongationRefuseeSujet', 'prolongationRefuseeMessage', [
             'titre' => $titreLivre,
             'retour_prevu' => self::formatDateLongFr($retourNotifie)
           ]);
-          NotificationModel::notifyUser((int)$emprunt['user_id'], 'prolongation_refusee', $tplProNo['subject'], $tplProNo['message']);
+          self::notifyWithSiteFallback((int)$emprunt['user_id'], 'prolongation_refusee', $tplProNo['subject'], $tplProNo['message']);
         }
       }
 
@@ -521,17 +530,20 @@ class EmpruntsController {
         self::sendRetardReminder($emprunt, $dateRelance);
       }
 
-      if ($assignedNow && in_array($nouveau, ['actif', 'prolonge'], true)) {
+      $shouldNotifyValidation = in_array($nouveau, ['actif', 'prolonge'], true)
+        && in_array($ancien, ['en_attente', 'en_attente_livraison', 'en_livraison'], true);
+      if ($shouldNotifyValidation) {
         $livreNotif = LivreModel::findById((int)$emprunt['livre_id']);
-        $dateEmpNotif = (string)($emprunt['date_emprunt'] ?? date('Y-m-d'));
-        $retourNotif = (string)($emprunt['retour_prevu'] ?? date('Y-m-d', strtotime('+14 day')));
+        $current = EmpruntModel::findById($id);
+        $dateEmpNotif = (string)(($current ?? [])['date_emprunt'] ?? date('Y-m-d'));
+        $retourNotif = (string)(($current ?? [])['retour_prevu'] ?? date('Y-m-d', strtotime('+14 day')));
         $tplValide2 = NotificationModel::compose('empruntValideSujet', 'empruntValideMessage', [
           'code_retrait' => (string)($emprunt['code_retrait'] ?? ''),
           'retour_prevu' => self::formatDateLongFr($retourNotif),
           'date_emprunt' => self::formatDateLongFr($dateEmpNotif),
           'titre' => (string)(($livreNotif ?? [])['titre'] ?? '')
         ]);
-        NotificationModel::notifyUser((int)$emprunt['user_id'], 'emprunt_valide', $tplValide2['subject'], $tplValide2['message']);
+        self::notifyWithSiteFallback((int)$emprunt['user_id'], 'emprunt_valide', $tplValide2['subject'], $tplValide2['message']);
       }
 
       $pdo->commit();
